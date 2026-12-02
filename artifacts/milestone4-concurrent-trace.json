@@ -1,0 +1,5153 @@
+[
+  {
+    "iteration": 0,
+    "kind": "queued",
+    "request_id": "request-000"
+  },
+  {
+    "iteration": 0,
+    "kind": "queued",
+    "request_id": "request-001"
+  },
+  {
+    "iteration": 0,
+    "kind": "queued",
+    "request_id": "request-002"
+  },
+  {
+    "iteration": 0,
+    "kind": "queued",
+    "request_id": "request-003"
+  },
+  {
+    "iteration": 0,
+    "kind": "queued",
+    "request_id": "request-004"
+  },
+  {
+    "iteration": 0,
+    "kind": "queued",
+    "request_id": "request-005"
+  },
+  {
+    "iteration": 0,
+    "kind": "queued",
+    "request_id": "request-006"
+  },
+  {
+    "iteration": 0,
+    "kind": "queued",
+    "request_id": "request-007"
+  },
+  {
+    "iteration": 0,
+    "kind": "queued",
+    "request_id": "request-008"
+  },
+  {
+    "iteration": 0,
+    "kind": "queued",
+    "request_id": "request-009"
+  },
+  {
+    "iteration": 0,
+    "kind": "queued",
+    "request_id": "request-010"
+  },
+  {
+    "iteration": 0,
+    "kind": "queued",
+    "request_id": "request-011"
+  },
+  {
+    "iteration": 0,
+    "kind": "queued",
+    "request_id": "request-012"
+  },
+  {
+    "iteration": 0,
+    "kind": "queued",
+    "request_id": "request-013"
+  },
+  {
+    "iteration": 0,
+    "kind": "queued",
+    "request_id": "request-014"
+  },
+  {
+    "iteration": 0,
+    "kind": "queued",
+    "request_id": "request-015"
+  },
+  {
+    "iteration": 0,
+    "kind": "queued",
+    "request_id": "request-016"
+  },
+  {
+    "iteration": 0,
+    "kind": "queued",
+    "request_id": "request-017"
+  },
+  {
+    "iteration": 0,
+    "kind": "queued",
+    "request_id": "request-018"
+  },
+  {
+    "iteration": 0,
+    "kind": "queued",
+    "request_id": "request-019"
+  },
+  {
+    "iteration": 0,
+    "kind": "queued",
+    "request_id": "request-020"
+  },
+  {
+    "iteration": 0,
+    "kind": "queued",
+    "request_id": "request-021"
+  },
+  {
+    "iteration": 0,
+    "kind": "queued",
+    "request_id": "request-022"
+  },
+  {
+    "iteration": 0,
+    "kind": "queued",
+    "request_id": "request-023"
+  },
+  {
+    "iteration": 0,
+    "kind": "queued",
+    "request_id": "request-024"
+  },
+  {
+    "iteration": 1,
+    "kind": "admitted",
+    "request_id": "request-000",
+    "resuming": false
+  },
+  {
+    "iteration": 1,
+    "kind": "admitted",
+    "request_id": "request-001",
+    "resuming": false
+  },
+  {
+    "iteration": 1,
+    "kind": "admitted",
+    "request_id": "request-002",
+    "resuming": false
+  },
+  {
+    "iteration": 1,
+    "kind": "admitted",
+    "request_id": "request-003",
+    "resuming": false
+  },
+  {
+    "iteration": 1,
+    "kind": "admitted",
+    "request_id": "request-004",
+    "resuming": false
+  },
+  {
+    "iteration": 1,
+    "kind": "admitted",
+    "request_id": "request-005",
+    "resuming": false
+  },
+  {
+    "iteration": 1,
+    "kind": "admitted",
+    "request_id": "request-006",
+    "resuming": false
+  },
+  {
+    "iteration": 1,
+    "kind": "admitted",
+    "request_id": "request-007",
+    "resuming": false
+  },
+  {
+    "iteration": 1,
+    "kind": "admitted",
+    "request_id": "request-008",
+    "resuming": false
+  },
+  {
+    "iteration": 1,
+    "kind": "admitted",
+    "request_id": "request-009",
+    "resuming": false
+  },
+  {
+    "iteration": 1,
+    "kind": "admitted",
+    "request_id": "request-010",
+    "resuming": false
+  },
+  {
+    "iteration": 1,
+    "kind": "admitted",
+    "request_id": "request-011",
+    "resuming": false
+  },
+  {
+    "iteration": 1,
+    "kind": "admitted",
+    "request_id": "request-012",
+    "resuming": false
+  },
+  {
+    "iteration": 1,
+    "kind": "admitted",
+    "request_id": "request-013",
+    "resuming": false
+  },
+  {
+    "iteration": 1,
+    "kind": "admitted",
+    "request_id": "request-014",
+    "resuming": false
+  },
+  {
+    "iteration": 1,
+    "kind": "admitted",
+    "request_id": "request-015",
+    "resuming": false
+  },
+  {
+    "iteration": 1,
+    "kind": "admitted",
+    "request_id": "request-016",
+    "resuming": false
+  },
+  {
+    "iteration": 1,
+    "kind": "admitted",
+    "request_id": "request-017",
+    "resuming": false
+  },
+  {
+    "iteration": 1,
+    "kind": "admitted",
+    "request_id": "request-018",
+    "resuming": false
+  },
+  {
+    "iteration": 1,
+    "kind": "admitted",
+    "request_id": "request-019",
+    "resuming": false
+  },
+  {
+    "iteration": 1,
+    "kind": "admitted",
+    "request_id": "request-020",
+    "resuming": false
+  },
+  {
+    "iteration": 1,
+    "kind": "admitted",
+    "request_id": "request-021",
+    "resuming": false
+  },
+  {
+    "iteration": 1,
+    "kind": "admitted",
+    "request_id": "request-022",
+    "resuming": false
+  },
+  {
+    "iteration": 1,
+    "kind": "admitted",
+    "request_id": "request-023",
+    "resuming": false
+  },
+  {
+    "iteration": 1,
+    "kind": "admitted",
+    "request_id": "request-024",
+    "resuming": false
+  },
+  {
+    "iteration": 1,
+    "kind": "batch",
+    "phase": "prefill",
+    "request_ids": [
+      "request-000",
+      "request-001",
+      "request-002",
+      "request-003",
+      "request-004",
+      "request-005",
+      "request-006",
+      "request-007",
+      "request-008",
+      "request-009",
+      "request-010",
+      "request-011",
+      "request-012",
+      "request-013",
+      "request-014",
+      "request-015",
+      "request-016",
+      "request-017",
+      "request-018",
+      "request-019",
+      "request-020",
+      "request-021",
+      "request-022",
+      "request-023",
+      "request-024"
+    ],
+    "token_counts": [
+      4,
+      7,
+      11,
+      15,
+      16,
+      16,
+      16,
+      16,
+      16,
+      4,
+      7,
+      11,
+      15,
+      16,
+      16,
+      16,
+      16,
+      16,
+      4,
+      7,
+      11,
+      15,
+      16,
+      16,
+      16
+    ]
+  },
+  {
+    "iteration": 1,
+    "kind": "prefill_chunk",
+    "request_id": "request-000",
+    "token_count": 4,
+    "cursor": 4
+  },
+  {
+    "iteration": 1,
+    "kind": "token",
+    "request_id": "request-000",
+    "token_id": 264,
+    "token_index": 0
+  },
+  {
+    "iteration": 1,
+    "kind": "prefill_chunk",
+    "request_id": "request-001",
+    "token_count": 7,
+    "cursor": 7
+  },
+  {
+    "iteration": 1,
+    "kind": "token",
+    "request_id": "request-001",
+    "token_id": 3409,
+    "token_index": 0
+  },
+  {
+    "iteration": 1,
+    "kind": "prefill_chunk",
+    "request_id": "request-002",
+    "token_count": 11,
+    "cursor": 11
+  },
+  {
+    "iteration": 1,
+    "kind": "token",
+    "request_id": "request-002",
+    "token_id": 323,
+    "token_index": 0
+  },
+  {
+    "iteration": 1,
+    "kind": "prefill_chunk",
+    "request_id": "request-003",
+    "token_count": 15,
+    "cursor": 15
+  },
+  {
+    "iteration": 1,
+    "kind": "token",
+    "request_id": "request-003",
+    "token_id": 315,
+    "token_index": 0
+  },
+  {
+    "iteration": 1,
+    "kind": "prefill_chunk",
+    "request_id": "request-004",
+    "token_count": 16,
+    "cursor": 16
+  },
+  {
+    "iteration": 1,
+    "kind": "token",
+    "request_id": "request-004",
+    "token_id": 15804,
+    "token_index": 0
+  },
+  {
+    "iteration": 1,
+    "kind": "prefill_chunk",
+    "request_id": "request-005",
+    "token_count": 16,
+    "cursor": 16
+  },
+  {
+    "iteration": 1,
+    "kind": "prefill_chunk",
+    "request_id": "request-006",
+    "token_count": 16,
+    "cursor": 16
+  },
+  {
+    "iteration": 1,
+    "kind": "prefill_chunk",
+    "request_id": "request-007",
+    "token_count": 16,
+    "cursor": 16
+  },
+  {
+    "iteration": 1,
+    "kind": "prefill_chunk",
+    "request_id": "request-008",
+    "token_count": 16,
+    "cursor": 16
+  },
+  {
+    "iteration": 1,
+    "kind": "prefill_chunk",
+    "request_id": "request-009",
+    "token_count": 4,
+    "cursor": 4
+  },
+  {
+    "iteration": 1,
+    "kind": "token",
+    "request_id": "request-009",
+    "token_id": 11652,
+    "token_index": 0
+  },
+  {
+    "iteration": 1,
+    "kind": "prefill_chunk",
+    "request_id": "request-010",
+    "token_count": 7,
+    "cursor": 7
+  },
+  {
+    "iteration": 1,
+    "kind": "token",
+    "request_id": "request-010",
+    "token_id": 518,
+    "token_index": 0
+  },
+  {
+    "iteration": 1,
+    "kind": "prefill_chunk",
+    "request_id": "request-011",
+    "token_count": 11,
+    "cursor": 11
+  },
+  {
+    "iteration": 1,
+    "kind": "token",
+    "request_id": "request-011",
+    "token_id": 576,
+    "token_index": 0
+  },
+  {
+    "iteration": 1,
+    "kind": "prefill_chunk",
+    "request_id": "request-012",
+    "token_count": 15,
+    "cursor": 15
+  },
+  {
+    "iteration": 1,
+    "kind": "token",
+    "request_id": "request-012",
+    "token_id": 15804,
+    "token_index": 0
+  },
+  {
+    "iteration": 1,
+    "kind": "prefill_chunk",
+    "request_id": "request-013",
+    "token_count": 16,
+    "cursor": 16
+  },
+  {
+    "iteration": 1,
+    "kind": "token",
+    "request_id": "request-013",
+    "token_id": 264,
+    "token_index": 0
+  },
+  {
+    "iteration": 1,
+    "kind": "prefill_chunk",
+    "request_id": "request-014",
+    "token_count": 16,
+    "cursor": 16
+  },
+  {
+    "iteration": 1,
+    "kind": "prefill_chunk",
+    "request_id": "request-015",
+    "token_count": 16,
+    "cursor": 16
+  },
+  {
+    "iteration": 1,
+    "kind": "prefill_chunk",
+    "request_id": "request-016",
+    "token_count": 16,
+    "cursor": 16
+  },
+  {
+    "iteration": 1,
+    "kind": "prefill_chunk",
+    "request_id": "request-017",
+    "token_count": 16,
+    "cursor": 16
+  },
+  {
+    "iteration": 1,
+    "kind": "prefill_chunk",
+    "request_id": "request-018",
+    "token_count": 4,
+    "cursor": 4
+  },
+  {
+    "iteration": 1,
+    "kind": "token",
+    "request_id": "request-018",
+    "token_id": 323,
+    "token_index": 0
+  },
+  {
+    "iteration": 1,
+    "kind": "prefill_chunk",
+    "request_id": "request-019",
+    "token_count": 7,
+    "cursor": 7
+  },
+  {
+    "iteration": 1,
+    "kind": "token",
+    "request_id": "request-019",
+    "token_id": 264,
+    "token_index": 0
+  },
+  {
+    "iteration": 1,
+    "kind": "prefill_chunk",
+    "request_id": "request-020",
+    "token_count": 11,
+    "cursor": 11
+  },
+  {
+    "iteration": 1,
+    "kind": "token",
+    "request_id": "request-020",
+    "token_id": 3110,
+    "token_index": 0
+  },
+  {
+    "iteration": 1,
+    "kind": "prefill_chunk",
+    "request_id": "request-021",
+    "token_count": 15,
+    "cursor": 15
+  },
+  {
+    "iteration": 1,
+    "kind": "token",
+    "request_id": "request-021",
+    "token_id": 264,
+    "token_index": 0
+  },
+  {
+    "iteration": 1,
+    "kind": "prefill_chunk",
+    "request_id": "request-022",
+    "token_count": 16,
+    "cursor": 16
+  },
+  {
+    "iteration": 1,
+    "kind": "token",
+    "request_id": "request-022",
+    "token_id": 323,
+    "token_index": 0
+  },
+  {
+    "iteration": 1,
+    "kind": "prefill_chunk",
+    "request_id": "request-023",
+    "token_count": 16,
+    "cursor": 16
+  },
+  {
+    "iteration": 1,
+    "kind": "prefill_chunk",
+    "request_id": "request-024",
+    "token_count": 16,
+    "cursor": 16
+  },
+  {
+    "iteration": 1,
+    "kind": "queued",
+    "request_id": "request-025"
+  },
+  {
+    "iteration": 1,
+    "kind": "queued",
+    "request_id": "request-026"
+  },
+  {
+    "iteration": 1,
+    "kind": "queued",
+    "request_id": "request-027"
+  },
+  {
+    "iteration": 1,
+    "kind": "queued",
+    "request_id": "request-028"
+  },
+  {
+    "iteration": 1,
+    "kind": "queued",
+    "request_id": "request-029"
+  },
+  {
+    "iteration": 1,
+    "kind": "queued",
+    "request_id": "request-030"
+  },
+  {
+    "iteration": 1,
+    "kind": "queued",
+    "request_id": "request-031"
+  },
+  {
+    "iteration": 1,
+    "kind": "queued",
+    "request_id": "request-032"
+  },
+  {
+    "iteration": 1,
+    "kind": "queued",
+    "request_id": "request-033"
+  },
+  {
+    "iteration": 1,
+    "kind": "queued",
+    "request_id": "request-034"
+  },
+  {
+    "iteration": 1,
+    "kind": "queued",
+    "request_id": "request-035"
+  },
+  {
+    "iteration": 1,
+    "kind": "queued",
+    "request_id": "request-036"
+  },
+  {
+    "iteration": 1,
+    "kind": "queued",
+    "request_id": "request-037"
+  },
+  {
+    "iteration": 1,
+    "kind": "queued",
+    "request_id": "request-038"
+  },
+  {
+    "iteration": 1,
+    "kind": "queued",
+    "request_id": "request-039"
+  },
+  {
+    "iteration": 1,
+    "kind": "queued",
+    "request_id": "request-040"
+  },
+  {
+    "iteration": 1,
+    "kind": "queued",
+    "request_id": "request-041"
+  },
+  {
+    "iteration": 1,
+    "kind": "queued",
+    "request_id": "request-042"
+  },
+  {
+    "iteration": 1,
+    "kind": "queued",
+    "request_id": "request-043"
+  },
+  {
+    "iteration": 1,
+    "kind": "queued",
+    "request_id": "request-044"
+  },
+  {
+    "iteration": 1,
+    "kind": "queued",
+    "request_id": "request-045"
+  },
+  {
+    "iteration": 1,
+    "kind": "queued",
+    "request_id": "request-046"
+  },
+  {
+    "iteration": 1,
+    "kind": "queued",
+    "request_id": "request-047"
+  },
+  {
+    "iteration": 1,
+    "kind": "queued",
+    "request_id": "request-048"
+  },
+  {
+    "iteration": 1,
+    "kind": "queued",
+    "request_id": "request-049"
+  },
+  {
+    "iteration": 2,
+    "kind": "batch",
+    "phase": "decode",
+    "request_ids": [
+      "request-000",
+      "request-001",
+      "request-002",
+      "request-003",
+      "request-004",
+      "request-009",
+      "request-010",
+      "request-011",
+      "request-012",
+      "request-013",
+      "request-018",
+      "request-019",
+      "request-020",
+      "request-021",
+      "request-022"
+    ],
+    "token_counts": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  {
+    "iteration": 2,
+    "kind": "token",
+    "request_id": "request-000",
+    "token_id": 11652,
+    "token_index": 1
+  },
+  {
+    "iteration": 2,
+    "kind": "token",
+    "request_id": "request-001",
+    "token_id": 518,
+    "token_index": 1
+  },
+  {
+    "iteration": 2,
+    "kind": "token",
+    "request_id": "request-002",
+    "token_id": 16275,
+    "token_index": 1
+  },
+  {
+    "iteration": 2,
+    "kind": "token",
+    "request_id": "request-003",
+    "token_id": 279,
+    "token_index": 1
+  },
+  {
+    "iteration": 2,
+    "kind": "token",
+    "request_id": "request-004",
+    "token_id": 11,
+    "token_index": 1
+  },
+  {
+    "iteration": 2,
+    "kind": "token",
+    "request_id": "request-009",
+    "token_id": 323,
+    "token_index": 1
+  },
+  {
+    "iteration": 2,
+    "kind": "token",
+    "request_id": "request-010",
+    "token_id": 264,
+    "token_index": 1
+  },
+  {
+    "iteration": 2,
+    "kind": "token",
+    "request_id": "request-011",
+    "token_id": 1614,
+    "token_index": 1
+  },
+  {
+    "iteration": 2,
+    "kind": "token",
+    "request_id": "request-012",
+    "token_id": 11,
+    "token_index": 1
+  },
+  {
+    "iteration": 2,
+    "kind": "token",
+    "request_id": "request-013",
+    "token_id": 501,
+    "token_index": 1
+  },
+  {
+    "iteration": 2,
+    "kind": "token",
+    "request_id": "request-018",
+    "token_id": 26885,
+    "token_index": 1
+  },
+  {
+    "iteration": 2,
+    "kind": "token",
+    "request_id": "request-019",
+    "token_id": 882,
+    "token_index": 1
+  },
+  {
+    "iteration": 2,
+    "kind": "token",
+    "request_id": "request-020",
+    "token_id": 11,
+    "token_index": 1
+  },
+  {
+    "iteration": 2,
+    "kind": "token",
+    "request_id": "request-021",
+    "token_id": 501,
+    "token_index": 1
+  },
+  {
+    "iteration": 2,
+    "kind": "token",
+    "request_id": "request-022",
+    "token_id": 2750,
+    "token_index": 1
+  },
+  {
+    "iteration": 2,
+    "kind": "admitted",
+    "request_id": "request-025",
+    "resuming": false
+  },
+  {
+    "iteration": 2,
+    "kind": "admitted",
+    "request_id": "request-026",
+    "resuming": false
+  },
+  {
+    "iteration": 2,
+    "kind": "admitted",
+    "request_id": "request-027",
+    "resuming": false
+  },
+  {
+    "iteration": 2,
+    "kind": "admitted",
+    "request_id": "request-028",
+    "resuming": false
+  },
+  {
+    "iteration": 2,
+    "kind": "admitted",
+    "request_id": "request-029",
+    "resuming": false
+  },
+  {
+    "iteration": 2,
+    "kind": "admitted",
+    "request_id": "request-030",
+    "resuming": false
+  },
+  {
+    "iteration": 2,
+    "kind": "admitted",
+    "request_id": "request-031",
+    "resuming": false
+  },
+  {
+    "iteration": 2,
+    "kind": "admitted",
+    "request_id": "request-032",
+    "resuming": false
+  },
+  {
+    "iteration": 2,
+    "kind": "admitted",
+    "request_id": "request-033",
+    "resuming": false
+  },
+  {
+    "iteration": 2,
+    "kind": "admitted",
+    "request_id": "request-034",
+    "resuming": false
+  },
+  {
+    "iteration": 2,
+    "kind": "admitted",
+    "request_id": "request-035",
+    "resuming": false
+  },
+  {
+    "iteration": 2,
+    "kind": "admitted",
+    "request_id": "request-036",
+    "resuming": false
+  },
+  {
+    "iteration": 2,
+    "kind": "admitted",
+    "request_id": "request-037",
+    "resuming": false
+  },
+  {
+    "iteration": 2,
+    "kind": "admitted",
+    "request_id": "request-038",
+    "resuming": false
+  },
+  {
+    "iteration": 2,
+    "kind": "admitted",
+    "request_id": "request-039",
+    "resuming": false
+  },
+  {
+    "iteration": 2,
+    "kind": "admitted",
+    "request_id": "request-040",
+    "resuming": false
+  },
+  {
+    "iteration": 2,
+    "kind": "admitted",
+    "request_id": "request-041",
+    "resuming": false
+  },
+  {
+    "iteration": 2,
+    "kind": "admitted",
+    "request_id": "request-042",
+    "resuming": false
+  },
+  {
+    "iteration": 2,
+    "kind": "admitted",
+    "request_id": "request-043",
+    "resuming": false
+  },
+  {
+    "iteration": 2,
+    "kind": "admitted",
+    "request_id": "request-044",
+    "resuming": false
+  },
+  {
+    "iteration": 2,
+    "kind": "admitted",
+    "request_id": "request-045",
+    "resuming": false
+  },
+  {
+    "iteration": 2,
+    "kind": "admitted",
+    "request_id": "request-046",
+    "resuming": false
+  },
+  {
+    "iteration": 2,
+    "kind": "admitted",
+    "request_id": "request-047",
+    "resuming": false
+  },
+  {
+    "iteration": 2,
+    "kind": "admitted",
+    "request_id": "request-048",
+    "resuming": false
+  },
+  {
+    "iteration": 2,
+    "kind": "admitted",
+    "request_id": "request-049",
+    "resuming": false
+  },
+  {
+    "iteration": 2,
+    "kind": "batch",
+    "phase": "prefill",
+    "request_ids": [
+      "request-005",
+      "request-006",
+      "request-007",
+      "request-008",
+      "request-014",
+      "request-015",
+      "request-016",
+      "request-017",
+      "request-023",
+      "request-024",
+      "request-025",
+      "request-026",
+      "request-027",
+      "request-028",
+      "request-029",
+      "request-030",
+      "request-031",
+      "request-032",
+      "request-033",
+      "request-034",
+      "request-035",
+      "request-036",
+      "request-037",
+      "request-038",
+      "request-039",
+      "request-040",
+      "request-041",
+      "request-042",
+      "request-043",
+      "request-044",
+      "request-045",
+      "request-046",
+      "request-047",
+      "request-048"
+    ],
+    "token_counts": [
+      1,
+      8,
+      16,
+      16,
+      1,
+      8,
+      16,
+      16,
+      1,
+      8,
+      16,
+      16,
+      4,
+      7,
+      11,
+      15,
+      16,
+      16,
+      16,
+      16,
+      16,
+      4,
+      7,
+      11,
+      15,
+      16,
+      16,
+      16,
+      16,
+      16,
+      4,
+      7,
+      11,
+      5
+    ]
+  },
+  {
+    "iteration": 2,
+    "kind": "prefill_chunk",
+    "request_id": "request-005",
+    "token_count": 1,
+    "cursor": 17
+  },
+  {
+    "iteration": 2,
+    "kind": "token",
+    "request_id": "request-005",
+    "token_id": 11,
+    "token_index": 0
+  },
+  {
+    "iteration": 2,
+    "kind": "prefill_chunk",
+    "request_id": "request-006",
+    "token_count": 8,
+    "cursor": 24
+  },
+  {
+    "iteration": 2,
+    "kind": "token",
+    "request_id": "request-006",
+    "token_id": 13,
+    "token_index": 0
+  },
+  {
+    "iteration": 2,
+    "kind": "prefill_chunk",
+    "request_id": "request-007",
+    "token_count": 16,
+    "cursor": 32
+  },
+  {
+    "iteration": 2,
+    "kind": "token",
+    "request_id": "request-007",
+    "token_id": 429,
+    "token_index": 0
+  },
+  {
+    "iteration": 2,
+    "kind": "prefill_chunk",
+    "request_id": "request-008",
+    "token_count": 16,
+    "cursor": 32
+  },
+  {
+    "iteration": 2,
+    "kind": "prefill_chunk",
+    "request_id": "request-014",
+    "token_count": 1,
+    "cursor": 17
+  },
+  {
+    "iteration": 2,
+    "kind": "token",
+    "request_id": "request-014",
+    "token_id": 323,
+    "token_index": 0
+  },
+  {
+    "iteration": 2,
+    "kind": "prefill_chunk",
+    "request_id": "request-015",
+    "token_count": 8,
+    "cursor": 24
+  },
+  {
+    "iteration": 2,
+    "kind": "token",
+    "request_id": "request-015",
+    "token_id": 576,
+    "token_index": 0
+  },
+  {
+    "iteration": 2,
+    "kind": "prefill_chunk",
+    "request_id": "request-016",
+    "token_count": 16,
+    "cursor": 32
+  },
+  {
+    "iteration": 2,
+    "kind": "token",
+    "request_id": "request-016",
+    "token_id": 1614,
+    "token_index": 0
+  },
+  {
+    "iteration": 2,
+    "kind": "prefill_chunk",
+    "request_id": "request-017",
+    "token_count": 16,
+    "cursor": 32
+  },
+  {
+    "iteration": 2,
+    "kind": "prefill_chunk",
+    "request_id": "request-023",
+    "token_count": 1,
+    "cursor": 17
+  },
+  {
+    "iteration": 2,
+    "kind": "token",
+    "request_id": "request-023",
+    "token_id": 2750,
+    "token_index": 0
+  },
+  {
+    "iteration": 2,
+    "kind": "prefill_chunk",
+    "request_id": "request-024",
+    "token_count": 8,
+    "cursor": 24
+  },
+  {
+    "iteration": 2,
+    "kind": "token",
+    "request_id": "request-024",
+    "token_id": 1376,
+    "token_index": 0
+  },
+  {
+    "iteration": 2,
+    "kind": "prefill_chunk",
+    "request_id": "request-025",
+    "token_count": 16,
+    "cursor": 16
+  },
+  {
+    "iteration": 2,
+    "kind": "prefill_chunk",
+    "request_id": "request-026",
+    "token_count": 16,
+    "cursor": 16
+  },
+  {
+    "iteration": 2,
+    "kind": "prefill_chunk",
+    "request_id": "request-027",
+    "token_count": 4,
+    "cursor": 4
+  },
+  {
+    "iteration": 2,
+    "kind": "token",
+    "request_id": "request-027",
+    "token_id": 1555,
+    "token_index": 0
+  },
+  {
+    "iteration": 2,
+    "kind": "prefill_chunk",
+    "request_id": "request-028",
+    "token_count": 7,
+    "cursor": 7
+  },
+  {
+    "iteration": 2,
+    "kind": "token",
+    "request_id": "request-028",
+    "token_id": 882,
+    "token_index": 0
+  },
+  {
+    "iteration": 2,
+    "kind": "prefill_chunk",
+    "request_id": "request-029",
+    "token_count": 11,
+    "cursor": 11
+  },
+  {
+    "iteration": 2,
+    "kind": "token",
+    "request_id": "request-029",
+    "token_id": 3950,
+    "token_index": 0
+  },
+  {
+    "iteration": 2,
+    "kind": "prefill_chunk",
+    "request_id": "request-030",
+    "token_count": 15,
+    "cursor": 15
+  },
+  {
+    "iteration": 2,
+    "kind": "token",
+    "request_id": "request-030",
+    "token_id": 323,
+    "token_index": 0
+  },
+  {
+    "iteration": 2,
+    "kind": "prefill_chunk",
+    "request_id": "request-031",
+    "token_count": 16,
+    "cursor": 16
+  },
+  {
+    "iteration": 2,
+    "kind": "token",
+    "request_id": "request-031",
+    "token_id": 2750,
+    "token_index": 0
+  },
+  {
+    "iteration": 2,
+    "kind": "prefill_chunk",
+    "request_id": "request-032",
+    "token_count": 16,
+    "cursor": 16
+  },
+  {
+    "iteration": 2,
+    "kind": "prefill_chunk",
+    "request_id": "request-033",
+    "token_count": 16,
+    "cursor": 16
+  },
+  {
+    "iteration": 2,
+    "kind": "prefill_chunk",
+    "request_id": "request-034",
+    "token_count": 16,
+    "cursor": 16
+  },
+  {
+    "iteration": 2,
+    "kind": "prefill_chunk",
+    "request_id": "request-035",
+    "token_count": 16,
+    "cursor": 16
+  },
+  {
+    "iteration": 2,
+    "kind": "prefill_chunk",
+    "request_id": "request-036",
+    "token_count": 4,
+    "cursor": 4
+  },
+  {
+    "iteration": 2,
+    "kind": "token",
+    "request_id": "request-036",
+    "token_id": 518,
+    "token_index": 0
+  },
+  {
+    "iteration": 2,
+    "kind": "prefill_chunk",
+    "request_id": "request-037",
+    "token_count": 7,
+    "cursor": 7
+  },
+  {
+    "iteration": 2,
+    "kind": "token",
+    "request_id": "request-037",
+    "token_id": 11,
+    "token_index": 0
+  },
+  {
+    "iteration": 2,
+    "kind": "prefill_chunk",
+    "request_id": "request-038",
+    "token_count": 11,
+    "cursor": 11
+  },
+  {
+    "iteration": 2,
+    "kind": "token",
+    "request_id": "request-038",
+    "token_id": 11,
+    "token_index": 0
+  },
+  {
+    "iteration": 2,
+    "kind": "prefill_chunk",
+    "request_id": "request-039",
+    "token_count": 15,
+    "cursor": 15
+  },
+  {
+    "iteration": 2,
+    "kind": "token",
+    "request_id": "request-039",
+    "token_id": 2750,
+    "token_index": 0
+  },
+  {
+    "iteration": 2,
+    "kind": "prefill_chunk",
+    "request_id": "request-040",
+    "token_count": 16,
+    "cursor": 16
+  },
+  {
+    "iteration": 2,
+    "kind": "token",
+    "request_id": "request-040",
+    "token_id": 369,
+    "token_index": 0
+  },
+  {
+    "iteration": 2,
+    "kind": "prefill_chunk",
+    "request_id": "request-041",
+    "token_count": 16,
+    "cursor": 16
+  },
+  {
+    "iteration": 2,
+    "kind": "prefill_chunk",
+    "request_id": "request-042",
+    "token_count": 16,
+    "cursor": 16
+  },
+  {
+    "iteration": 2,
+    "kind": "prefill_chunk",
+    "request_id": "request-043",
+    "token_count": 16,
+    "cursor": 16
+  },
+  {
+    "iteration": 2,
+    "kind": "prefill_chunk",
+    "request_id": "request-044",
+    "token_count": 16,
+    "cursor": 16
+  },
+  {
+    "iteration": 2,
+    "kind": "prefill_chunk",
+    "request_id": "request-045",
+    "token_count": 4,
+    "cursor": 4
+  },
+  {
+    "iteration": 2,
+    "kind": "token",
+    "request_id": "request-045",
+    "token_id": 264,
+    "token_index": 0
+  },
+  {
+    "iteration": 2,
+    "kind": "prefill_chunk",
+    "request_id": "request-046",
+    "token_count": 7,
+    "cursor": 7
+  },
+  {
+    "iteration": 2,
+    "kind": "token",
+    "request_id": "request-046",
+    "token_id": 576,
+    "token_index": 0
+  },
+  {
+    "iteration": 2,
+    "kind": "prefill_chunk",
+    "request_id": "request-047",
+    "token_count": 11,
+    "cursor": 11
+  },
+  {
+    "iteration": 2,
+    "kind": "token",
+    "request_id": "request-047",
+    "token_id": 374,
+    "token_index": 0
+  },
+  {
+    "iteration": 2,
+    "kind": "prefill_chunk",
+    "request_id": "request-048",
+    "token_count": 5,
+    "cursor": 5
+  },
+  {
+    "iteration": 3,
+    "kind": "batch",
+    "phase": "decode",
+    "request_ids": [
+      "request-000",
+      "request-001",
+      "request-002",
+      "request-003",
+      "request-004",
+      "request-005",
+      "request-006",
+      "request-007",
+      "request-009",
+      "request-010",
+      "request-011",
+      "request-012",
+      "request-013",
+      "request-014",
+      "request-015",
+      "request-016",
+      "request-018",
+      "request-019",
+      "request-020",
+      "request-021",
+      "request-022",
+      "request-023",
+      "request-024",
+      "request-027",
+      "request-028",
+      "request-029",
+      "request-030",
+      "request-031",
+      "request-036",
+      "request-037",
+      "request-038",
+      "request-039",
+      "request-040",
+      "request-045",
+      "request-046",
+      "request-047"
+    ],
+    "token_counts": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  {
+    "iteration": 3,
+    "kind": "token",
+    "request_id": "request-000",
+    "token_id": 323,
+    "token_index": 2
+  },
+  {
+    "iteration": 3,
+    "kind": "token",
+    "request_id": "request-001",
+    "token_id": 264,
+    "token_index": 2
+  },
+  {
+    "iteration": 3,
+    "kind": "token",
+    "request_id": "request-002",
+    "token_id": 264,
+    "token_index": 2
+  },
+  {
+    "iteration": 3,
+    "kind": "token",
+    "request_id": "request-003",
+    "token_id": 1614,
+    "token_index": 2
+  },
+  {
+    "iteration": 3,
+    "kind": "token",
+    "request_id": "request-004",
+    "token_id": 432,
+    "token_index": 2
+  },
+  {
+    "iteration": 3,
+    "kind": "token",
+    "request_id": "request-005",
+    "token_id": 432,
+    "token_index": 1
+  },
+  {
+    "iteration": 3,
+    "kind": "token",
+    "request_id": "request-006",
+    "token_id": 576,
+    "token_index": 1
+  },
+  {
+    "iteration": 3,
+    "kind": "token",
+    "request_id": "request-007",
+    "token_id": 432,
+    "token_index": 1
+  },
+  {
+    "iteration": 3,
+    "kind": "token",
+    "request_id": "request-009",
+    "token_id": 16275,
+    "token_index": 2
+  },
+  {
+    "iteration": 3,
+    "kind": "token",
+    "request_id": "request-010",
+    "token_id": 882,
+    "token_index": 2
+  },
+  {
+    "iteration": 3,
+    "kind": "token",
+    "request_id": "request-011",
+    "token_id": 374,
+    "token_index": 2
+  },
+  {
+    "iteration": 3,
+    "kind": "token",
+    "request_id": "request-012",
+    "token_id": 432,
+    "token_index": 2
+  },
+  {
+    "iteration": 3,
+    "kind": "token",
+    "request_id": "request-013",
+    "token_id": 3950,
+    "token_index": 2
+  },
+  {
+    "iteration": 3,
+    "kind": "token",
+    "request_id": "request-014",
+    "token_id": 2750,
+    "token_index": 1
+  },
+  {
+    "iteration": 3,
+    "kind": "token",
+    "request_id": "request-015",
+    "token_id": 1614,
+    "token_index": 1
+  },
+  {
+    "iteration": 3,
+    "kind": "token",
+    "request_id": "request-016",
+    "token_id": 646,
+    "token_index": 1
+  },
+  {
+    "iteration": 3,
+    "kind": "token",
+    "request_id": "request-018",
+    "token_id": 264,
+    "token_index": 2
+  },
+  {
+    "iteration": 3,
+    "kind": "token",
+    "request_id": "request-019",
+    "token_id": 11,
+    "token_index": 2
+  },
+  {
+    "iteration": 3,
+    "kind": "token",
+    "request_id": "request-020",
+    "token_id": 421,
+    "token_index": 2
+  },
+  {
+    "iteration": 3,
+    "kind": "token",
+    "request_id": "request-021",
+    "token_id": 3950,
+    "token_index": 2
+  },
+  {
+    "iteration": 3,
+    "kind": "token",
+    "request_id": "request-022",
+    "token_id": 369,
+    "token_index": 2
+  },
+  {
+    "iteration": 3,
+    "kind": "token",
+    "request_id": "request-023",
+    "token_id": 369,
+    "token_index": 1
+  },
+  {
+    "iteration": 3,
+    "kind": "token",
+    "request_id": "request-024",
+    "token_id": 374,
+    "token_index": 1
+  },
+  {
+    "iteration": 3,
+    "kind": "token",
+    "request_id": "request-027",
+    "token_id": 518,
+    "token_index": 1
+  },
+  {
+    "iteration": 3,
+    "kind": "token",
+    "request_id": "request-028",
+    "token_id": 11,
+    "token_index": 1
+  },
+  {
+    "iteration": 3,
+    "kind": "token",
+    "request_id": "request-029",
+    "token_id": 11,
+    "token_index": 1
+  },
+  {
+    "iteration": 3,
+    "kind": "token",
+    "request_id": "request-030",
+    "token_id": 2750,
+    "token_index": 1
+  },
+  {
+    "iteration": 3,
+    "kind": "token",
+    "request_id": "request-031",
+    "token_id": 369,
+    "token_index": 1
+  },
+  {
+    "iteration": 3,
+    "kind": "token",
+    "request_id": "request-036",
+    "token_id": 264,
+    "token_index": 1
+  },
+  {
+    "iteration": 3,
+    "kind": "token",
+    "request_id": "request-037",
+    "token_id": 323,
+    "token_index": 1
+  },
+  {
+    "iteration": 3,
+    "kind": "token",
+    "request_id": "request-038",
+    "token_id": 279,
+    "token_index": 1
+  },
+  {
+    "iteration": 3,
+    "kind": "token",
+    "request_id": "request-039",
+    "token_id": 369,
+    "token_index": 1
+  },
+  {
+    "iteration": 3,
+    "kind": "token",
+    "request_id": "request-040",
+    "token_id": 11,
+    "token_index": 1
+  },
+  {
+    "iteration": 3,
+    "kind": "token",
+    "request_id": "request-045",
+    "token_id": 882,
+    "token_index": 1
+  },
+  {
+    "iteration": 3,
+    "kind": "token",
+    "request_id": "request-046",
+    "token_id": 1156,
+    "token_index": 1
+  },
+  {
+    "iteration": 3,
+    "kind": "token",
+    "request_id": "request-047",
+    "token_id": 264,
+    "token_index": 1
+  },
+  {
+    "iteration": 3,
+    "kind": "batch",
+    "phase": "prefill",
+    "request_ids": [
+      "request-008",
+      "request-017",
+      "request-025",
+      "request-026",
+      "request-032",
+      "request-033",
+      "request-034",
+      "request-035",
+      "request-041",
+      "request-042",
+      "request-043",
+      "request-044",
+      "request-048",
+      "request-049"
+    ],
+    "token_counts": [
+      16,
+      16,
+      16,
+      16,
+      1,
+      8,
+      16,
+      16,
+      1,
+      8,
+      16,
+      16,
+      10,
+      16
+    ]
+  },
+  {
+    "iteration": 3,
+    "kind": "prefill_chunk",
+    "request_id": "request-008",
+    "token_count": 16,
+    "cursor": 48
+  },
+  {
+    "iteration": 3,
+    "kind": "token",
+    "request_id": "request-008",
+    "token_id": 6193,
+    "token_index": 0
+  },
+  {
+    "iteration": 3,
+    "kind": "prefill_chunk",
+    "request_id": "request-017",
+    "token_count": 16,
+    "cursor": 48
+  },
+  {
+    "iteration": 3,
+    "kind": "token",
+    "request_id": "request-017",
+    "token_id": 315,
+    "token_index": 0
+  },
+  {
+    "iteration": 3,
+    "kind": "prefill_chunk",
+    "request_id": "request-025",
+    "token_count": 16,
+    "cursor": 32
+  },
+  {
+    "iteration": 3,
+    "kind": "token",
+    "request_id": "request-025",
+    "token_id": 646,
+    "token_index": 0
+  },
+  {
+    "iteration": 3,
+    "kind": "prefill_chunk",
+    "request_id": "request-026",
+    "token_count": 16,
+    "cursor": 32
+  },
+  {
+    "iteration": 3,
+    "kind": "prefill_chunk",
+    "request_id": "request-032",
+    "token_count": 1,
+    "cursor": 17
+  },
+  {
+    "iteration": 3,
+    "kind": "token",
+    "request_id": "request-032",
+    "token_id": 369,
+    "token_index": 0
+  },
+  {
+    "iteration": 3,
+    "kind": "prefill_chunk",
+    "request_id": "request-033",
+    "token_count": 8,
+    "cursor": 24
+  },
+  {
+    "iteration": 3,
+    "kind": "token",
+    "request_id": "request-033",
+    "token_id": 374,
+    "token_index": 0
+  },
+  {
+    "iteration": 3,
+    "kind": "prefill_chunk",
+    "request_id": "request-034",
+    "token_count": 16,
+    "cursor": 32
+  },
+  {
+    "iteration": 3,
+    "kind": "token",
+    "request_id": "request-034",
+    "token_id": 537,
+    "token_index": 0
+  },
+  {
+    "iteration": 3,
+    "kind": "prefill_chunk",
+    "request_id": "request-035",
+    "token_count": 16,
+    "cursor": 32
+  },
+  {
+    "iteration": 3,
+    "kind": "prefill_chunk",
+    "request_id": "request-041",
+    "token_count": 1,
+    "cursor": 17
+  },
+  {
+    "iteration": 3,
+    "kind": "token",
+    "request_id": "request-041",
+    "token_id": 525,
+    "token_index": 0
+  },
+  {
+    "iteration": 3,
+    "kind": "prefill_chunk",
+    "request_id": "request-042",
+    "token_count": 8,
+    "cursor": 24
+  },
+  {
+    "iteration": 3,
+    "kind": "token",
+    "request_id": "request-042",
+    "token_id": 387,
+    "token_index": 0
+  },
+  {
+    "iteration": 3,
+    "kind": "prefill_chunk",
+    "request_id": "request-043",
+    "token_count": 16,
+    "cursor": 32
+  },
+  {
+    "iteration": 3,
+    "kind": "token",
+    "request_id": "request-043",
+    "token_id": 614,
+    "token_index": 0
+  },
+  {
+    "iteration": 3,
+    "kind": "prefill_chunk",
+    "request_id": "request-044",
+    "token_count": 16,
+    "cursor": 32
+  },
+  {
+    "iteration": 3,
+    "kind": "prefill_chunk",
+    "request_id": "request-048",
+    "token_count": 10,
+    "cursor": 15
+  },
+  {
+    "iteration": 3,
+    "kind": "token",
+    "request_id": "request-048",
+    "token_id": 369,
+    "token_index": 0
+  },
+  {
+    "iteration": 3,
+    "kind": "prefill_chunk",
+    "request_id": "request-049",
+    "token_count": 16,
+    "cursor": 16
+  },
+  {
+    "iteration": 3,
+    "kind": "token",
+    "request_id": "request-049",
+    "token_id": 525,
+    "token_index": 0
+  },
+  {
+    "iteration": 4,
+    "kind": "batch",
+    "phase": "decode",
+    "request_ids": [
+      "request-000",
+      "request-001",
+      "request-002",
+      "request-003",
+      "request-004",
+      "request-005",
+      "request-006",
+      "request-007",
+      "request-008",
+      "request-009",
+      "request-010",
+      "request-011",
+      "request-012",
+      "request-013",
+      "request-014",
+      "request-015",
+      "request-016",
+      "request-017",
+      "request-018",
+      "request-019",
+      "request-020",
+      "request-021",
+      "request-022",
+      "request-023",
+      "request-024",
+      "request-025",
+      "request-027",
+      "request-028",
+      "request-029",
+      "request-030",
+      "request-031",
+      "request-032",
+      "request-033",
+      "request-034",
+      "request-036",
+      "request-037",
+      "request-038",
+      "request-039",
+      "request-040",
+      "request-041",
+      "request-042",
+      "request-043",
+      "request-045",
+      "request-046",
+      "request-047",
+      "request-048",
+      "request-049"
+    ],
+    "token_counts": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  {
+    "iteration": 4,
+    "kind": "token",
+    "request_id": "request-000",
+    "token_id": 16275,
+    "token_index": 3
+  },
+  {
+    "iteration": 4,
+    "kind": "finished",
+    "request_id": "request-000",
+    "reason": "length"
+  },
+  {
+    "iteration": 4,
+    "kind": "token",
+    "request_id": "request-001",
+    "token_id": 882,
+    "token_index": 3
+  },
+  {
+    "iteration": 4,
+    "kind": "token",
+    "request_id": "request-002",
+    "token_id": 8500,
+    "token_index": 3
+  },
+  {
+    "iteration": 4,
+    "kind": "token",
+    "request_id": "request-003",
+    "token_id": 11,
+    "token_index": 3
+  },
+  {
+    "iteration": 4,
+    "kind": "token",
+    "request_id": "request-004",
+    "token_id": 702,
+    "token_index": 3
+  },
+  {
+    "iteration": 4,
+    "kind": "finished",
+    "request_id": "request-004",
+    "reason": "length"
+  },
+  {
+    "iteration": 4,
+    "kind": "token",
+    "request_id": "request-005",
+    "token_id": 4990,
+    "token_index": 2
+  },
+  {
+    "iteration": 4,
+    "kind": "token",
+    "request_id": "request-006",
+    "token_id": 1614,
+    "token_index": 2
+  },
+  {
+    "iteration": 4,
+    "kind": "token",
+    "request_id": "request-007",
+    "token_id": 646,
+    "token_index": 2
+  },
+  {
+    "iteration": 4,
+    "kind": "token",
+    "request_id": "request-008",
+    "token_id": 11,
+    "token_index": 1
+  },
+  {
+    "iteration": 4,
+    "kind": "token",
+    "request_id": "request-009",
+    "token_id": 264,
+    "token_index": 3
+  },
+  {
+    "iteration": 4,
+    "kind": "token",
+    "request_id": "request-010",
+    "token_id": 11,
+    "token_index": 3
+  },
+  {
+    "iteration": 4,
+    "kind": "token",
+    "request_id": "request-011",
+    "token_id": 16176,
+    "token_index": 3
+  },
+  {
+    "iteration": 4,
+    "kind": "token",
+    "request_id": "request-012",
+    "token_id": 16275,
+    "token_index": 3
+  },
+  {
+    "iteration": 4,
+    "kind": "finished",
+    "request_id": "request-012",
+    "reason": "length"
+  },
+  {
+    "iteration": 4,
+    "kind": "token",
+    "request_id": "request-013",
+    "token_id": 11,
+    "token_index": 3
+  },
+  {
+    "iteration": 4,
+    "kind": "token",
+    "request_id": "request-014",
+    "token_id": 369,
+    "token_index": 2
+  },
+  {
+    "iteration": 4,
+    "kind": "token",
+    "request_id": "request-015",
+    "token_id": 1221,
+    "token_index": 2
+  },
+  {
+    "iteration": 4,
+    "kind": "token",
+    "request_id": "request-016",
+    "token_id": 25978,
+    "token_index": 2
+  },
+  {
+    "iteration": 4,
+    "kind": "token",
+    "request_id": "request-017",
+    "token_id": 11211,
+    "token_index": 1
+  },
+  {
+    "iteration": 4,
+    "kind": "token",
+    "request_id": "request-018",
+    "token_id": 2033,
+    "token_index": 3
+  },
+  {
+    "iteration": 4,
+    "kind": "token",
+    "request_id": "request-019",
+    "token_id": 323,
+    "token_index": 3
+  },
+  {
+    "iteration": 4,
+    "kind": "token",
+    "request_id": "request-020",
+    "token_id": 279,
+    "token_index": 3
+  },
+  {
+    "iteration": 4,
+    "kind": "finished",
+    "request_id": "request-020",
+    "reason": "length"
+  },
+  {
+    "iteration": 4,
+    "kind": "token",
+    "request_id": "request-021",
+    "token_id": 11,
+    "token_index": 3
+  },
+  {
+    "iteration": 4,
+    "kind": "token",
+    "request_id": "request-022",
+    "token_id": 279,
+    "token_index": 3
+  },
+  {
+    "iteration": 4,
+    "kind": "token",
+    "request_id": "request-023",
+    "token_id": 279,
+    "token_index": 2
+  },
+  {
+    "iteration": 4,
+    "kind": "token",
+    "request_id": "request-024",
+    "token_id": 264,
+    "token_index": 2
+  },
+  {
+    "iteration": 4,
+    "kind": "token",
+    "request_id": "request-025",
+    "token_id": 25978,
+    "token_index": 1
+  },
+  {
+    "iteration": 4,
+    "kind": "token",
+    "request_id": "request-027",
+    "token_id": 264,
+    "token_index": 2
+  },
+  {
+    "iteration": 4,
+    "kind": "token",
+    "request_id": "request-028",
+    "token_id": 323,
+    "token_index": 2
+  },
+  {
+    "iteration": 4,
+    "kind": "token",
+    "request_id": "request-029",
+    "token_id": 279,
+    "token_index": 2
+  },
+  {
+    "iteration": 4,
+    "kind": "token",
+    "request_id": "request-030",
+    "token_id": 369,
+    "token_index": 2
+  },
+  {
+    "iteration": 4,
+    "kind": "token",
+    "request_id": "request-031",
+    "token_id": 11,
+    "token_index": 2
+  },
+  {
+    "iteration": 4,
+    "kind": "token",
+    "request_id": "request-032",
+    "token_id": 11,
+    "token_index": 1
+  },
+  {
+    "iteration": 4,
+    "kind": "token",
+    "request_id": "request-033",
+    "token_id": 264,
+    "token_index": 1
+  },
+  {
+    "iteration": 4,
+    "kind": "token",
+    "request_id": "request-034",
+    "token_id": 614,
+    "token_index": 1
+  },
+  {
+    "iteration": 4,
+    "kind": "token",
+    "request_id": "request-036",
+    "token_id": 882,
+    "token_index": 2
+  },
+  {
+    "iteration": 4,
+    "kind": "token",
+    "request_id": "request-037",
+    "token_id": 279,
+    "token_index": 2
+  },
+  {
+    "iteration": 4,
+    "kind": "token",
+    "request_id": "request-038",
+    "token_id": 9934,
+    "token_index": 2
+  },
+  {
+    "iteration": 4,
+    "kind": "token",
+    "request_id": "request-039",
+    "token_id": 11,
+    "token_index": 2
+  },
+  {
+    "iteration": 4,
+    "kind": "token",
+    "request_id": "request-040",
+    "token_id": 432,
+    "token_index": 2
+  },
+  {
+    "iteration": 4,
+    "kind": "token",
+    "request_id": "request-041",
+    "token_id": 279,
+    "token_index": 1
+  },
+  {
+    "iteration": 4,
+    "kind": "token",
+    "request_id": "request-042",
+    "token_id": 1483,
+    "token_index": 1
+  },
+  {
+    "iteration": 4,
+    "kind": "token",
+    "request_id": "request-043",
+    "token_id": 311,
+    "token_index": 1
+  },
+  {
+    "iteration": 4,
+    "kind": "token",
+    "request_id": "request-045",
+    "token_id": 11,
+    "token_index": 2
+  },
+  {
+    "iteration": 4,
+    "kind": "token",
+    "request_id": "request-046",
+    "token_id": 3950,
+    "token_index": 2
+  },
+  {
+    "iteration": 4,
+    "kind": "token",
+    "request_id": "request-047",
+    "token_id": 1661,
+    "token_index": 2
+  },
+  {
+    "iteration": 4,
+    "kind": "token",
+    "request_id": "request-048",
+    "token_id": 11,
+    "token_index": 1
+  },
+  {
+    "iteration": 4,
+    "kind": "token",
+    "request_id": "request-049",
+    "token_id": 279,
+    "token_index": 1
+  },
+  {
+    "iteration": 4,
+    "kind": "batch",
+    "phase": "prefill",
+    "request_ids": [
+      "request-026",
+      "request-035",
+      "request-044"
+    ],
+    "token_counts": [
+      16,
+      16,
+      16
+    ]
+  },
+  {
+    "iteration": 4,
+    "kind": "prefill_chunk",
+    "request_id": "request-026",
+    "token_count": 16,
+    "cursor": 48
+  },
+  {
+    "iteration": 4,
+    "kind": "token",
+    "request_id": "request-026",
+    "token_id": 11,
+    "token_index": 0
+  },
+  {
+    "iteration": 4,
+    "kind": "prefill_chunk",
+    "request_id": "request-035",
+    "token_count": 16,
+    "cursor": 48
+  },
+  {
+    "iteration": 4,
+    "kind": "token",
+    "request_id": "request-035",
+    "token_id": 279,
+    "token_index": 0
+  },
+  {
+    "iteration": 4,
+    "kind": "prefill_chunk",
+    "request_id": "request-044",
+    "token_count": 16,
+    "cursor": 48
+  },
+  {
+    "iteration": 4,
+    "kind": "token",
+    "request_id": "request-044",
+    "token_id": 6500,
+    "token_index": 0
+  },
+  {
+    "iteration": 5,
+    "kind": "batch",
+    "phase": "decode",
+    "request_ids": [
+      "request-001",
+      "request-002",
+      "request-003",
+      "request-005",
+      "request-006",
+      "request-007",
+      "request-008",
+      "request-009",
+      "request-010",
+      "request-011",
+      "request-013",
+      "request-014",
+      "request-015",
+      "request-016",
+      "request-017",
+      "request-018",
+      "request-019",
+      "request-021",
+      "request-022",
+      "request-023",
+      "request-024",
+      "request-025",
+      "request-026",
+      "request-027",
+      "request-028",
+      "request-029",
+      "request-030",
+      "request-031",
+      "request-032",
+      "request-033",
+      "request-034",
+      "request-035",
+      "request-036",
+      "request-037",
+      "request-038",
+      "request-039",
+      "request-040",
+      "request-041",
+      "request-042",
+      "request-043",
+      "request-044",
+      "request-045",
+      "request-046",
+      "request-047",
+      "request-048",
+      "request-049"
+    ],
+    "token_counts": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  {
+    "iteration": 5,
+    "kind": "token",
+    "request_id": "request-001",
+    "token_id": 13,
+    "token_index": 4
+  },
+  {
+    "iteration": 5,
+    "kind": "token",
+    "request_id": "request-002",
+    "token_id": 315,
+    "token_index": 4
+  },
+  {
+    "iteration": 5,
+    "kind": "token",
+    "request_id": "request-003",
+    "token_id": 279,
+    "token_index": 4
+  },
+  {
+    "iteration": 5,
+    "kind": "token",
+    "request_id": "request-005",
+    "token_id": 264,
+    "token_index": 3
+  },
+  {
+    "iteration": 5,
+    "kind": "token",
+    "request_id": "request-006",
+    "token_id": 1221,
+    "token_index": 3
+  },
+  {
+    "iteration": 5,
+    "kind": "token",
+    "request_id": "request-007",
+    "token_id": 6157,
+    "token_index": 3
+  },
+  {
+    "iteration": 5,
+    "kind": "token",
+    "request_id": "request-008",
+    "token_id": 279,
+    "token_index": 2
+  },
+  {
+    "iteration": 5,
+    "kind": "token",
+    "request_id": "request-009",
+    "token_id": 1140,
+    "token_index": 4
+  },
+  {
+    "iteration": 5,
+    "kind": "token",
+    "request_id": "request-010",
+    "token_id": 323,
+    "token_index": 4
+  },
+  {
+    "iteration": 5,
+    "kind": "token",
+    "request_id": "request-011",
+    "token_id": 311,
+    "token_index": 4
+  },
+  {
+    "iteration": 5,
+    "kind": "token",
+    "request_id": "request-013",
+    "token_id": 323,
+    "token_index": 4
+  },
+  {
+    "iteration": 5,
+    "kind": "token",
+    "request_id": "request-014",
+    "token_id": 11,
+    "token_index": 3
+  },
+  {
+    "iteration": 5,
+    "kind": "token",
+    "request_id": "request-015",
+    "token_id": 5711,
+    "token_index": 3
+  },
+  {
+    "iteration": 5,
+    "kind": "token",
+    "request_id": "request-016",
+    "token_id": 1105,
+    "token_index": 3
+  },
+  {
+    "iteration": 5,
+    "kind": "finished",
+    "request_id": "request-016",
+    "reason": "length"
+  },
+  {
+    "iteration": 5,
+    "kind": "token",
+    "request_id": "request-017",
+    "token_id": 11,
+    "token_index": 2
+  },
+  {
+    "iteration": 5,
+    "kind": "token",
+    "request_id": "request-018",
+    "token_id": 13,
+    "token_index": 4
+  },
+  {
+    "iteration": 5,
+    "kind": "token",
+    "request_id": "request-019",
+    "token_id": 1221,
+    "token_index": 4
+  },
+  {
+    "iteration": 5,
+    "kind": "token",
+    "request_id": "request-021",
+    "token_id": 323,
+    "token_index": 4
+  },
+  {
+    "iteration": 5,
+    "kind": "token",
+    "request_id": "request-022",
+    "token_id": 9934,
+    "token_index": 4
+  },
+  {
+    "iteration": 5,
+    "kind": "token",
+    "request_id": "request-023",
+    "token_id": 9934,
+    "token_index": 3
+  },
+  {
+    "iteration": 5,
+    "kind": "token",
+    "request_id": "request-024",
+    "token_id": 914,
+    "token_index": 3
+  },
+  {
+    "iteration": 5,
+    "kind": "finished",
+    "request_id": "request-024",
+    "reason": "length"
+  },
+  {
+    "iteration": 5,
+    "kind": "token",
+    "request_id": "request-025",
+    "token_id": 1105,
+    "token_index": 2
+  },
+  {
+    "iteration": 5,
+    "kind": "token",
+    "request_id": "request-026",
+    "token_id": 279,
+    "token_index": 1
+  },
+  {
+    "iteration": 5,
+    "kind": "token",
+    "request_id": "request-027",
+    "token_id": 882,
+    "token_index": 3
+  },
+  {
+    "iteration": 5,
+    "kind": "token",
+    "request_id": "request-028",
+    "token_id": 279,
+    "token_index": 3
+  },
+  {
+    "iteration": 5,
+    "kind": "finished",
+    "request_id": "request-028",
+    "reason": "length"
+  },
+  {
+    "iteration": 5,
+    "kind": "token",
+    "request_id": "request-029",
+    "token_id": 2025,
+    "token_index": 3
+  },
+  {
+    "iteration": 5,
+    "kind": "token",
+    "request_id": "request-030",
+    "token_id": 11,
+    "token_index": 3
+  },
+  {
+    "iteration": 5,
+    "kind": "token",
+    "request_id": "request-031",
+    "token_id": 432,
+    "token_index": 3
+  },
+  {
+    "iteration": 5,
+    "kind": "token",
+    "request_id": "request-032",
+    "token_id": 432,
+    "token_index": 2
+  },
+  {
+    "iteration": 5,
+    "kind": "token",
+    "request_id": "request-033",
+    "token_id": 738,
+    "token_index": 2
+  },
+  {
+    "iteration": 5,
+    "kind": "token",
+    "request_id": "request-034",
+    "token_id": 311,
+    "token_index": 2
+  },
+  {
+    "iteration": 5,
+    "kind": "token",
+    "request_id": "request-035",
+    "token_id": 6500,
+    "token_index": 1
+  },
+  {
+    "iteration": 5,
+    "kind": "token",
+    "request_id": "request-036",
+    "token_id": 11,
+    "token_index": 3
+  },
+  {
+    "iteration": 5,
+    "kind": "finished",
+    "request_id": "request-036",
+    "reason": "length"
+  },
+  {
+    "iteration": 5,
+    "kind": "token",
+    "request_id": "request-037",
+    "token_id": 9934,
+    "token_index": 3
+  },
+  {
+    "iteration": 5,
+    "kind": "token",
+    "request_id": "request-038",
+    "token_id": 374,
+    "token_index": 3
+  },
+  {
+    "iteration": 5,
+    "kind": "token",
+    "request_id": "request-039",
+    "token_id": 432,
+    "token_index": 3
+  },
+  {
+    "iteration": 5,
+    "kind": "token",
+    "request_id": "request-040",
+    "token_id": 686,
+    "token_index": 3
+  },
+  {
+    "iteration": 5,
+    "kind": "finished",
+    "request_id": "request-040",
+    "reason": "length"
+  },
+  {
+    "iteration": 5,
+    "kind": "token",
+    "request_id": "request-041",
+    "token_id": 1852,
+    "token_index": 2
+  },
+  {
+    "iteration": 5,
+    "kind": "token",
+    "request_id": "request-042",
+    "token_id": 311,
+    "token_index": 2
+  },
+  {
+    "iteration": 5,
+    "kind": "token",
+    "request_id": "request-043",
+    "token_id": 312,
+    "token_index": 2
+  },
+  {
+    "iteration": 5,
+    "kind": "token",
+    "request_id": "request-044",
+    "token_id": 374,
+    "token_index": 1
+  },
+  {
+    "iteration": 5,
+    "kind": "token",
+    "request_id": "request-045",
+    "token_id": 323,
+    "token_index": 3
+  },
+  {
+    "iteration": 5,
+    "kind": "token",
+    "request_id": "request-046",
+    "token_id": 374,
+    "token_index": 3
+  },
+  {
+    "iteration": 5,
+    "kind": "token",
+    "request_id": "request-047",
+    "token_id": 4522,
+    "token_index": 3
+  },
+  {
+    "iteration": 5,
+    "kind": "token",
+    "request_id": "request-048",
+    "token_id": 432,
+    "token_index": 2
+  },
+  {
+    "iteration": 5,
+    "kind": "token",
+    "request_id": "request-049",
+    "token_id": 1852,
+    "token_index": 2
+  },
+  {
+    "iteration": 6,
+    "kind": "batch",
+    "phase": "decode",
+    "request_ids": [
+      "request-001",
+      "request-002",
+      "request-003",
+      "request-005",
+      "request-006",
+      "request-007",
+      "request-008",
+      "request-009",
+      "request-010",
+      "request-011",
+      "request-013",
+      "request-014",
+      "request-015",
+      "request-017",
+      "request-018",
+      "request-019",
+      "request-021",
+      "request-022",
+      "request-023",
+      "request-025",
+      "request-026",
+      "request-027",
+      "request-029",
+      "request-030",
+      "request-031",
+      "request-032",
+      "request-033",
+      "request-034",
+      "request-035",
+      "request-037",
+      "request-038",
+      "request-039",
+      "request-041",
+      "request-042",
+      "request-043",
+      "request-044",
+      "request-045",
+      "request-046",
+      "request-047",
+      "request-048",
+      "request-049"
+    ],
+    "token_counts": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  {
+    "iteration": 6,
+    "kind": "token",
+    "request_id": "request-001",
+    "token_id": 576,
+    "token_index": 5
+  },
+  {
+    "iteration": 6,
+    "kind": "finished",
+    "request_id": "request-001",
+    "reason": "length"
+  },
+  {
+    "iteration": 6,
+    "kind": "token",
+    "request_id": "request-002",
+    "token_id": 11211,
+    "token_index": 5
+  },
+  {
+    "iteration": 6,
+    "kind": "token",
+    "request_id": "request-003",
+    "token_id": 9934,
+    "token_index": 5
+  },
+  {
+    "iteration": 6,
+    "kind": "token",
+    "request_id": "request-005",
+    "token_id": 3950,
+    "token_index": 4
+  },
+  {
+    "iteration": 6,
+    "kind": "token",
+    "request_id": "request-006",
+    "token_id": 5711,
+    "token_index": 4
+  },
+  {
+    "iteration": 6,
+    "kind": "token",
+    "request_id": "request-007",
+    "token_id": 17179,
+    "token_index": 4
+  },
+  {
+    "iteration": 6,
+    "kind": "token",
+    "request_id": "request-008",
+    "token_id": 6500,
+    "token_index": 3
+  },
+  {
+    "iteration": 6,
+    "kind": "finished",
+    "request_id": "request-008",
+    "reason": "length"
+  },
+  {
+    "iteration": 6,
+    "kind": "token",
+    "request_id": "request-009",
+    "token_id": 315,
+    "token_index": 5
+  },
+  {
+    "iteration": 6,
+    "kind": "finished",
+    "request_id": "request-009",
+    "reason": "length"
+  },
+  {
+    "iteration": 6,
+    "kind": "token",
+    "request_id": "request-010",
+    "token_id": 1221,
+    "token_index": 5
+  },
+  {
+    "iteration": 6,
+    "kind": "token",
+    "request_id": "request-011",
+    "token_id": 7023,
+    "token_index": 5
+  },
+  {
+    "iteration": 6,
+    "kind": "token",
+    "request_id": "request-013",
+    "token_id": 369,
+    "token_index": 5
+  },
+  {
+    "iteration": 6,
+    "kind": "finished",
+    "request_id": "request-013",
+    "reason": "length"
+  },
+  {
+    "iteration": 6,
+    "kind": "token",
+    "request_id": "request-014",
+    "token_id": 432,
+    "token_index": 4
+  },
+  {
+    "iteration": 6,
+    "kind": "token",
+    "request_id": "request-015",
+    "token_id": 1493,
+    "token_index": 4
+  },
+  {
+    "iteration": 6,
+    "kind": "token",
+    "request_id": "request-017",
+    "token_id": 279,
+    "token_index": 3
+  },
+  {
+    "iteration": 6,
+    "kind": "token",
+    "request_id": "request-018",
+    "token_id": 576,
+    "token_index": 5
+  },
+  {
+    "iteration": 6,
+    "kind": "token",
+    "request_id": "request-019",
+    "token_id": 16275,
+    "token_index": 5
+  },
+  {
+    "iteration": 6,
+    "kind": "token",
+    "request_id": "request-021",
+    "token_id": 1221,
+    "token_index": 5
+  },
+  {
+    "iteration": 6,
+    "kind": "finished",
+    "request_id": "request-021",
+    "reason": "length"
+  },
+  {
+    "iteration": 6,
+    "kind": "token",
+    "request_id": "request-022",
+    "token_id": 13,
+    "token_index": 5
+  },
+  {
+    "iteration": 6,
+    "kind": "token",
+    "request_id": "request-023",
+    "token_id": 13,
+    "token_index": 4
+  },
+  {
+    "iteration": 6,
+    "kind": "token",
+    "request_id": "request-025",
+    "token_id": 13,
+    "token_index": 3
+  },
+  {
+    "iteration": 6,
+    "kind": "token",
+    "request_id": "request-026",
+    "token_id": 1614,
+    "token_index": 2
+  },
+  {
+    "iteration": 6,
+    "kind": "token",
+    "request_id": "request-027",
+    "token_id": 11,
+    "token_index": 4
+  },
+  {
+    "iteration": 6,
+    "kind": "token",
+    "request_id": "request-029",
+    "token_id": 1265,
+    "token_index": 4
+  },
+  {
+    "iteration": 6,
+    "kind": "token",
+    "request_id": "request-030",
+    "token_id": 432,
+    "token_index": 4
+  },
+  {
+    "iteration": 6,
+    "kind": "token",
+    "request_id": "request-031",
+    "token_id": 686,
+    "token_index": 4
+  },
+  {
+    "iteration": 6,
+    "kind": "token",
+    "request_id": "request-032",
+    "token_id": 686,
+    "token_index": 3
+  },
+  {
+    "iteration": 6,
+    "kind": "finished",
+    "request_id": "request-032",
+    "reason": "length"
+  },
+  {
+    "iteration": 6,
+    "kind": "token",
+    "request_id": "request-033",
+    "token_id": 315,
+    "token_index": 3
+  },
+  {
+    "iteration": 6,
+    "kind": "token",
+    "request_id": "request-034",
+    "token_id": 312,
+    "token_index": 3
+  },
+  {
+    "iteration": 6,
+    "kind": "token",
+    "request_id": "request-035",
+    "token_id": 374,
+    "token_index": 2
+  },
+  {
+    "iteration": 6,
+    "kind": "token",
+    "request_id": "request-037",
+    "token_id": 374,
+    "token_index": 4
+  },
+  {
+    "iteration": 6,
+    "kind": "token",
+    "request_id": "request-038",
+    "token_id": 264,
+    "token_index": 4
+  },
+  {
+    "iteration": 6,
+    "kind": "token",
+    "request_id": "request-039",
+    "token_id": 686,
+    "token_index": 4
+  },
+  {
+    "iteration": 6,
+    "kind": "token",
+    "request_id": "request-041",
+    "token_id": 3084,
+    "token_index": 3
+  },
+  {
+    "iteration": 6,
+    "kind": "token",
+    "request_id": "request-042",
+    "token_id": 3553,
+    "token_index": 3
+  },
+  {
+    "iteration": 6,
+    "kind": "token",
+    "request_id": "request-043",
+    "token_id": 27706,
+    "token_index": 3
+  },
+  {
+    "iteration": 6,
+    "kind": "token",
+    "request_id": "request-044",
+    "token_id": 6049,
+    "token_index": 2
+  },
+  {
+    "iteration": 6,
+    "kind": "token",
+    "request_id": "request-045",
+    "token_id": 1221,
+    "token_index": 4
+  },
+  {
+    "iteration": 6,
+    "kind": "token",
+    "request_id": "request-046",
+    "token_id": 279,
+    "token_index": 4
+  },
+  {
+    "iteration": 6,
+    "kind": "token",
+    "request_id": "request-047",
+    "token_id": 311,
+    "token_index": 4
+  },
+  {
+    "iteration": 6,
+    "kind": "token",
+    "request_id": "request-048",
+    "token_id": 686,
+    "token_index": 3
+  },
+  {
+    "iteration": 6,
+    "kind": "finished",
+    "request_id": "request-048",
+    "reason": "length"
+  },
+  {
+    "iteration": 6,
+    "kind": "token",
+    "request_id": "request-049",
+    "token_id": 3084,
+    "token_index": 3
+  },
+  {
+    "iteration": 7,
+    "kind": "batch",
+    "phase": "decode",
+    "request_ids": [
+      "request-002",
+      "request-003",
+      "request-005",
+      "request-006",
+      "request-007",
+      "request-010",
+      "request-011",
+      "request-014",
+      "request-015",
+      "request-017",
+      "request-018",
+      "request-019",
+      "request-022",
+      "request-023",
+      "request-025",
+      "request-026",
+      "request-027",
+      "request-029",
+      "request-030",
+      "request-031",
+      "request-033",
+      "request-034",
+      "request-035",
+      "request-037",
+      "request-038",
+      "request-039",
+      "request-041",
+      "request-042",
+      "request-043",
+      "request-044",
+      "request-045",
+      "request-046",
+      "request-047",
+      "request-049"
+    ],
+    "token_counts": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  {
+    "iteration": 7,
+    "kind": "token",
+    "request_id": "request-002",
+    "token_id": 13,
+    "token_index": 6
+  },
+  {
+    "iteration": 7,
+    "kind": "token",
+    "request_id": "request-003",
+    "token_id": 374,
+    "token_index": 6
+  },
+  {
+    "iteration": 7,
+    "kind": "token",
+    "request_id": "request-005",
+    "token_id": 504,
+    "token_index": 5
+  },
+  {
+    "iteration": 7,
+    "kind": "finished",
+    "request_id": "request-005",
+    "reason": "length"
+  },
+  {
+    "iteration": 7,
+    "kind": "token",
+    "request_id": "request-006",
+    "token_id": 1493,
+    "token_index": 5
+  },
+  {
+    "iteration": 7,
+    "kind": "token",
+    "request_id": "request-007",
+    "token_id": 1105,
+    "token_index": 5
+  },
+  {
+    "iteration": 7,
+    "kind": "token",
+    "request_id": "request-010",
+    "token_id": 16275,
+    "token_index": 6
+  },
+  {
+    "iteration": 7,
+    "kind": "token",
+    "request_id": "request-011",
+    "token_id": 279,
+    "token_index": 6
+  },
+  {
+    "iteration": 7,
+    "kind": "token",
+    "request_id": "request-014",
+    "token_id": 5711,
+    "token_index": 5
+  },
+  {
+    "iteration": 7,
+    "kind": "token",
+    "request_id": "request-015",
+    "token_id": 6894,
+    "token_index": 5
+  },
+  {
+    "iteration": 7,
+    "kind": "token",
+    "request_id": "request-017",
+    "token_id": 6500,
+    "token_index": 4
+  },
+  {
+    "iteration": 7,
+    "kind": "token",
+    "request_id": "request-018",
+    "token_id": 9934,
+    "token_index": 6
+  },
+  {
+    "iteration": 7,
+    "kind": "token",
+    "request_id": "request-019",
+    "token_id": 279,
+    "token_index": 6
+  },
+  {
+    "iteration": 7,
+    "kind": "token",
+    "request_id": "request-022",
+    "token_id": 576,
+    "token_index": 6
+  },
+  {
+    "iteration": 7,
+    "kind": "token",
+    "request_id": "request-023",
+    "token_id": 576,
+    "token_index": 5
+  },
+  {
+    "iteration": 7,
+    "kind": "token",
+    "request_id": "request-025",
+    "token_id": 576,
+    "token_index": 4
+  },
+  {
+    "iteration": 7,
+    "kind": "token",
+    "request_id": "request-026",
+    "token_id": 646,
+    "token_index": 3
+  },
+  {
+    "iteration": 7,
+    "kind": "token",
+    "request_id": "request-027",
+    "token_id": 323,
+    "token_index": 5
+  },
+  {
+    "iteration": 7,
+    "kind": "token",
+    "request_id": "request-029",
+    "token_id": 2550,
+    "token_index": 5
+  },
+  {
+    "iteration": 7,
+    "kind": "finished",
+    "request_id": "request-029",
+    "reason": "length"
+  },
+  {
+    "iteration": 7,
+    "kind": "token",
+    "request_id": "request-030",
+    "token_id": 686,
+    "token_index": 5
+  },
+  {
+    "iteration": 7,
+    "kind": "token",
+    "request_id": "request-031",
+    "token_id": 990,
+    "token_index": 5
+  },
+  {
+    "iteration": 7,
+    "kind": "token",
+    "request_id": "request-033",
+    "token_id": 6894,
+    "token_index": 4
+  },
+  {
+    "iteration": 7,
+    "kind": "token",
+    "request_id": "request-034",
+    "token_id": 27706,
+    "token_index": 4
+  },
+  {
+    "iteration": 7,
+    "kind": "token",
+    "request_id": "request-035",
+    "token_id": 6049,
+    "token_index": 3
+  },
+  {
+    "iteration": 7,
+    "kind": "token",
+    "request_id": "request-037",
+    "token_id": 264,
+    "token_index": 5
+  },
+  {
+    "iteration": 7,
+    "kind": "finished",
+    "request_id": "request-037",
+    "reason": "length"
+  },
+  {
+    "iteration": 7,
+    "kind": "token",
+    "request_id": "request-038",
+    "token_id": 914,
+    "token_index": 5
+  },
+  {
+    "iteration": 7,
+    "kind": "token",
+    "request_id": "request-039",
+    "token_id": 990,
+    "token_index": 5
+  },
+  {
+    "iteration": 7,
+    "kind": "token",
+    "request_id": "request-041",
+    "token_id": 438,
+    "token_index": 4
+  },
+  {
+    "iteration": 7,
+    "kind": "token",
+    "request_id": "request-042",
+    "token_id": 279,
+    "token_index": 4
+  },
+  {
+    "iteration": 7,
+    "kind": "token",
+    "request_id": "request-043",
+    "token_id": 1105,
+    "token_index": 4
+  },
+  {
+    "iteration": 7,
+    "kind": "token",
+    "request_id": "request-044",
+    "token_id": 311,
+    "token_index": 3
+  },
+  {
+    "iteration": 7,
+    "kind": "finished",
+    "request_id": "request-044",
+    "reason": "length"
+  },
+  {
+    "iteration": 7,
+    "kind": "token",
+    "request_id": "request-045",
+    "token_id": 912,
+    "token_index": 5
+  },
+  {
+    "iteration": 7,
+    "kind": "finished",
+    "request_id": "request-045",
+    "reason": "length"
+  },
+  {
+    "iteration": 7,
+    "kind": "token",
+    "request_id": "request-046",
+    "token_id": 1156,
+    "token_index": 5
+  },
+  {
+    "iteration": 7,
+    "kind": "token",
+    "request_id": "request-047",
+    "token_id": 990,
+    "token_index": 5
+  },
+  {
+    "iteration": 7,
+    "kind": "token",
+    "request_id": "request-049",
+    "token_id": 438,
+    "token_index": 4
+  },
+  {
+    "iteration": 8,
+    "kind": "batch",
+    "phase": "decode",
+    "request_ids": [
+      "request-002",
+      "request-003",
+      "request-006",
+      "request-007",
+      "request-010",
+      "request-011",
+      "request-014",
+      "request-015",
+      "request-017",
+      "request-018",
+      "request-019",
+      "request-022",
+      "request-023",
+      "request-025",
+      "request-026",
+      "request-027",
+      "request-030",
+      "request-031",
+      "request-033",
+      "request-034",
+      "request-035",
+      "request-038",
+      "request-039",
+      "request-041",
+      "request-042",
+      "request-043",
+      "request-046",
+      "request-047",
+      "request-049"
+    ],
+    "token_counts": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  {
+    "iteration": 8,
+    "kind": "token",
+    "request_id": "request-002",
+    "token_id": 576,
+    "token_index": 7
+  },
+  {
+    "iteration": 8,
+    "kind": "token",
+    "request_id": "request-003",
+    "token_id": 1349,
+    "token_index": 7
+  },
+  {
+    "iteration": 8,
+    "kind": "token",
+    "request_id": "request-006",
+    "token_id": 6894,
+    "token_index": 6
+  },
+  {
+    "iteration": 8,
+    "kind": "token",
+    "request_id": "request-007",
+    "token_id": 13,
+    "token_index": 6
+  },
+  {
+    "iteration": 8,
+    "kind": "token",
+    "request_id": "request-010",
+    "token_id": 264,
+    "token_index": 7
+  },
+  {
+    "iteration": 8,
+    "kind": "token",
+    "request_id": "request-011",
+    "token_id": 1790,
+    "token_index": 7
+  },
+  {
+    "iteration": 8,
+    "kind": "token",
+    "request_id": "request-014",
+    "token_id": 279,
+    "token_index": 6
+  },
+  {
+    "iteration": 8,
+    "kind": "token",
+    "request_id": "request-015",
+    "token_id": 323,
+    "token_index": 6
+  },
+  {
+    "iteration": 8,
+    "kind": "token",
+    "request_id": "request-017",
+    "token_id": 646,
+    "token_index": 5
+  },
+  {
+    "iteration": 8,
+    "kind": "finished",
+    "request_id": "request-017",
+    "reason": "length"
+  },
+  {
+    "iteration": 8,
+    "kind": "token",
+    "request_id": "request-018",
+    "token_id": 374,
+    "token_index": 7
+  },
+  {
+    "iteration": 8,
+    "kind": "token",
+    "request_id": "request-019",
+    "token_id": 1790,
+    "token_index": 7
+  },
+  {
+    "iteration": 8,
+    "kind": "token",
+    "request_id": "request-022",
+    "token_id": 6894,
+    "token_index": 7
+  },
+  {
+    "iteration": 8,
+    "kind": "token",
+    "request_id": "request-023",
+    "token_id": 6894,
+    "token_index": 6
+  },
+  {
+    "iteration": 8,
+    "kind": "token",
+    "request_id": "request-025",
+    "token_id": 1614,
+    "token_index": 5
+  },
+  {
+    "iteration": 8,
+    "kind": "finished",
+    "request_id": "request-025",
+    "reason": "length"
+  },
+  {
+    "iteration": 8,
+    "kind": "token",
+    "request_id": "request-026",
+    "token_id": 25978,
+    "token_index": 4
+  },
+  {
+    "iteration": 8,
+    "kind": "token",
+    "request_id": "request-027",
+    "token_id": 1221,
+    "token_index": 6
+  },
+  {
+    "iteration": 8,
+    "kind": "token",
+    "request_id": "request-030",
+    "token_id": 990,
+    "token_index": 6
+  },
+  {
+    "iteration": 8,
+    "kind": "token",
+    "request_id": "request-031",
+    "token_id": 279,
+    "token_index": 6
+  },
+  {
+    "iteration": 8,
+    "kind": "token",
+    "request_id": "request-033",
+    "token_id": 323,
+    "token_index": 5
+  },
+  {
+    "iteration": 8,
+    "kind": "finished",
+    "request_id": "request-033",
+    "reason": "length"
+  },
+  {
+    "iteration": 8,
+    "kind": "token",
+    "request_id": "request-034",
+    "token_id": 1105,
+    "token_index": 5
+  },
+  {
+    "iteration": 8,
+    "kind": "token",
+    "request_id": "request-035",
+    "token_id": 311,
+    "token_index": 4
+  },
+  {
+    "iteration": 8,
+    "kind": "token",
+    "request_id": "request-038",
+    "token_id": 315,
+    "token_index": 6
+  },
+  {
+    "iteration": 8,
+    "kind": "token",
+    "request_id": "request-039",
+    "token_id": 279,
+    "token_index": 6
+  },
+  {
+    "iteration": 8,
+    "kind": "token",
+    "request_id": "request-041",
+    "token_id": 279,
+    "token_index": 5
+  },
+  {
+    "iteration": 8,
+    "kind": "finished",
+    "request_id": "request-041",
+    "reason": "length"
+  },
+  {
+    "iteration": 8,
+    "kind": "token",
+    "request_id": "request-042",
+    "token_id": 3059,
+    "token_index": 5
+  },
+  {
+    "iteration": 8,
+    "kind": "token",
+    "request_id": "request-043",
+    "token_id": 1449,
+    "token_index": 5
+  },
+  {
+    "iteration": 8,
+    "kind": "token",
+    "request_id": "request-046",
+    "token_id": 6524,
+    "token_index": 6
+  },
+  {
+    "iteration": 8,
+    "kind": "token",
+    "request_id": "request-047",
+    "token_id": 264,
+    "token_index": 6
+  },
+  {
+    "iteration": 8,
+    "kind": "token",
+    "request_id": "request-049",
+    "token_id": 279,
+    "token_index": 5
+  },
+  {
+    "iteration": 8,
+    "kind": "finished",
+    "request_id": "request-049",
+    "reason": "length"
+  },
+  {
+    "iteration": 9,
+    "kind": "batch",
+    "phase": "decode",
+    "request_ids": [
+      "request-002",
+      "request-003",
+      "request-006",
+      "request-007",
+      "request-010",
+      "request-011",
+      "request-014",
+      "request-015",
+      "request-018",
+      "request-019",
+      "request-022",
+      "request-023",
+      "request-026",
+      "request-027",
+      "request-030",
+      "request-031",
+      "request-034",
+      "request-035",
+      "request-038",
+      "request-039",
+      "request-042",
+      "request-043",
+      "request-046",
+      "request-047"
+    ],
+    "token_counts": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  {
+    "iteration": 9,
+    "kind": "token",
+    "request_id": "request-002",
+    "token_id": 1614,
+    "token_index": 8
+  },
+  {
+    "iteration": 9,
+    "kind": "finished",
+    "request_id": "request-002",
+    "reason": "length"
+  },
+  {
+    "iteration": 9,
+    "kind": "token",
+    "request_id": "request-003",
+    "token_id": 825,
+    "token_index": 8
+  },
+  {
+    "iteration": 9,
+    "kind": "token",
+    "request_id": "request-006",
+    "token_id": 323,
+    "token_index": 7
+  },
+  {
+    "iteration": 9,
+    "kind": "token",
+    "request_id": "request-007",
+    "token_id": 576,
+    "token_index": 7
+  },
+  {
+    "iteration": 9,
+    "kind": "token",
+    "request_id": "request-010",
+    "token_id": 8500,
+    "token_index": 8
+  },
+  {
+    "iteration": 9,
+    "kind": "finished",
+    "request_id": "request-010",
+    "reason": "length"
+  },
+  {
+    "iteration": 9,
+    "kind": "token",
+    "request_id": "request-011",
+    "token_id": 3950,
+    "token_index": 8
+  },
+  {
+    "iteration": 9,
+    "kind": "token",
+    "request_id": "request-014",
+    "token_id": 1852,
+    "token_index": 7
+  },
+  {
+    "iteration": 9,
+    "kind": "token",
+    "request_id": "request-015",
+    "token_id": 2750,
+    "token_index": 7
+  },
+  {
+    "iteration": 9,
+    "kind": "token",
+    "request_id": "request-018",
+    "token_id": 264,
+    "token_index": 8
+  },
+  {
+    "iteration": 9,
+    "kind": "finished",
+    "request_id": "request-018",
+    "reason": "length"
+  },
+  {
+    "iteration": 9,
+    "kind": "token",
+    "request_id": "request-019",
+    "token_id": 3950,
+    "token_index": 8
+  },
+  {
+    "iteration": 9,
+    "kind": "token",
+    "request_id": "request-022",
+    "token_id": 525,
+    "token_index": 8
+  },
+  {
+    "iteration": 9,
+    "kind": "finished",
+    "request_id": "request-022",
+    "reason": "length"
+  },
+  {
+    "iteration": 9,
+    "kind": "token",
+    "request_id": "request-023",
+    "token_id": 525,
+    "token_index": 7
+  },
+  {
+    "iteration": 9,
+    "kind": "token",
+    "request_id": "request-026",
+    "token_id": 279,
+    "token_index": 5
+  },
+  {
+    "iteration": 9,
+    "kind": "token",
+    "request_id": "request-027",
+    "token_id": 23473,
+    "token_index": 7
+  },
+  {
+    "iteration": 9,
+    "kind": "token",
+    "request_id": "request-030",
+    "token_id": 279,
+    "token_index": 7
+  },
+  {
+    "iteration": 9,
+    "kind": "token",
+    "request_id": "request-031",
+    "token_id": 1852,
+    "token_index": 7
+  },
+  {
+    "iteration": 9,
+    "kind": "token",
+    "request_id": "request-034",
+    "token_id": 1449,
+    "token_index": 6
+  },
+  {
+    "iteration": 9,
+    "kind": "token",
+    "request_id": "request-035",
+    "token_id": 8708,
+    "token_index": 5
+  },
+  {
+    "iteration": 9,
+    "kind": "token",
+    "request_id": "request-038",
+    "token_id": 3084,
+    "token_index": 7
+  },
+  {
+    "iteration": 9,
+    "kind": "token",
+    "request_id": "request-039",
+    "token_id": 1852,
+    "token_index": 7
+  },
+  {
+    "iteration": 9,
+    "kind": "token",
+    "request_id": "request-042",
+    "token_id": 315,
+    "token_index": 6
+  },
+  {
+    "iteration": 9,
+    "kind": "token",
+    "request_id": "request-043",
+    "token_id": 882,
+    "token_index": 6
+  },
+  {
+    "iteration": 9,
+    "kind": "token",
+    "request_id": "request-046",
+    "token_id": 315,
+    "token_index": 7
+  },
+  {
+    "iteration": 9,
+    "kind": "token",
+    "request_id": "request-047",
+    "token_id": 2155,
+    "token_index": 7
+  },
+  {
+    "iteration": 10,
+    "kind": "batch",
+    "phase": "decode",
+    "request_ids": [
+      "request-003",
+      "request-006",
+      "request-007",
+      "request-011",
+      "request-014",
+      "request-015",
+      "request-019",
+      "request-023",
+      "request-026",
+      "request-027",
+      "request-030",
+      "request-031",
+      "request-034",
+      "request-035",
+      "request-038",
+      "request-039",
+      "request-042",
+      "request-043",
+      "request-046",
+      "request-047"
+    ],
+    "token_counts": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  {
+    "iteration": 10,
+    "kind": "token",
+    "request_id": "request-003",
+    "token_id": 3950,
+    "token_index": 9
+  },
+  {
+    "iteration": 10,
+    "kind": "token",
+    "request_id": "request-006",
+    "token_id": 2750,
+    "token_index": 8
+  },
+  {
+    "iteration": 10,
+    "kind": "finished",
+    "request_id": "request-006",
+    "reason": "length"
+  },
+  {
+    "iteration": 10,
+    "kind": "token",
+    "request_id": "request-007",
+    "token_id": 6500,
+    "token_index": 8
+  },
+  {
+    "iteration": 10,
+    "kind": "token",
+    "request_id": "request-011",
+    "token_id": 304,
+    "token_index": 9
+  },
+  {
+    "iteration": 10,
+    "kind": "token",
+    "request_id": "request-014",
+    "token_id": 3950,
+    "token_index": 8
+  },
+  {
+    "iteration": 10,
+    "kind": "finished",
+    "request_id": "request-014",
+    "reason": "length"
+  },
+  {
+    "iteration": 10,
+    "kind": "token",
+    "request_id": "request-015",
+    "token_id": 311,
+    "token_index": 8
+  },
+  {
+    "iteration": 10,
+    "kind": "token",
+    "request_id": "request-019",
+    "token_id": 3118,
+    "token_index": 9
+  },
+  {
+    "iteration": 10,
+    "kind": "token",
+    "request_id": "request-023",
+    "token_id": 279,
+    "token_index": 8
+  },
+  {
+    "iteration": 10,
+    "kind": "token",
+    "request_id": "request-026",
+    "token_id": 6500,
+    "token_index": 6
+  },
+  {
+    "iteration": 10,
+    "kind": "token",
+    "request_id": "request-027",
+    "token_id": 279,
+    "token_index": 8
+  },
+  {
+    "iteration": 10,
+    "kind": "token",
+    "request_id": "request-030",
+    "token_id": 1852,
+    "token_index": 8
+  },
+  {
+    "iteration": 10,
+    "kind": "finished",
+    "request_id": "request-030",
+    "reason": "length"
+  },
+  {
+    "iteration": 10,
+    "kind": "token",
+    "request_id": "request-031",
+    "token_id": 1376,
+    "token_index": 8
+  },
+  {
+    "iteration": 10,
+    "kind": "token",
+    "request_id": "request-034",
+    "token_id": 882,
+    "token_index": 7
+  },
+  {
+    "iteration": 10,
+    "kind": "token",
+    "request_id": "request-035",
+    "token_id": 279,
+    "token_index": 6
+  },
+  {
+    "iteration": 10,
+    "kind": "token",
+    "request_id": "request-038",
+    "token_id": 220,
+    "token_index": 8
+  },
+  {
+    "iteration": 10,
+    "kind": "finished",
+    "request_id": "request-038",
+    "reason": "length"
+  },
+  {
+    "iteration": 10,
+    "kind": "token",
+    "request_id": "request-039",
+    "token_id": 3950,
+    "token_index": 8
+  },
+  {
+    "iteration": 10,
+    "kind": "token",
+    "request_id": "request-042",
+    "token_id": 3681,
+    "token_index": 7
+  },
+  {
+    "iteration": 10,
+    "kind": "token",
+    "request_id": "request-043",
+    "token_id": 432,
+    "token_index": 7
+  },
+  {
+    "iteration": 10,
+    "kind": "token",
+    "request_id": "request-046",
+    "token_id": 279,
+    "token_index": 8
+  },
+  {
+    "iteration": 10,
+    "kind": "finished",
+    "request_id": "request-046",
+    "reason": "length"
+  },
+  {
+    "iteration": 10,
+    "kind": "token",
+    "request_id": "request-047",
+    "token_id": 3950,
+    "token_index": 8
+  },
+  {
+    "iteration": 11,
+    "kind": "batch",
+    "phase": "decode",
+    "request_ids": [
+      "request-003",
+      "request-007",
+      "request-011",
+      "request-015",
+      "request-019",
+      "request-023",
+      "request-026",
+      "request-027",
+      "request-031",
+      "request-034",
+      "request-035",
+      "request-039",
+      "request-042",
+      "request-043",
+      "request-047"
+    ],
+    "token_counts": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  {
+    "iteration": 11,
+    "kind": "token",
+    "request_id": "request-003",
+    "token_id": 518,
+    "token_index": 10
+  },
+  {
+    "iteration": 11,
+    "kind": "token",
+    "request_id": "request-007",
+    "token_id": 374,
+    "token_index": 9
+  },
+  {
+    "iteration": 11,
+    "kind": "token",
+    "request_id": "request-011",
+    "token_id": 279,
+    "token_index": 10
+  },
+  {
+    "iteration": 11,
+    "kind": "token",
+    "request_id": "request-015",
+    "token_id": 6923,
+    "token_index": 9
+  },
+  {
+    "iteration": 11,
+    "kind": "token",
+    "request_id": "request-019",
+    "token_id": 389,
+    "token_index": 10
+  },
+  {
+    "iteration": 11,
+    "kind": "token",
+    "request_id": "request-023",
+    "token_id": 11211,
+    "token_index": 9
+  },
+  {
+    "iteration": 11,
+    "kind": "token",
+    "request_id": "request-026",
+    "token_id": 311,
+    "token_index": 7
+  },
+  {
+    "iteration": 11,
+    "kind": "token",
+    "request_id": "request-027",
+    "token_id": 9934,
+    "token_index": 9
+  },
+  {
+    "iteration": 11,
+    "kind": "token",
+    "request_id": "request-031",
+    "token_id": 369,
+    "token_index": 9
+  },
+  {
+    "iteration": 11,
+    "kind": "token",
+    "request_id": "request-034",
+    "token_id": 432,
+    "token_index": 8
+  },
+  {
+    "iteration": 11,
+    "kind": "finished",
+    "request_id": "request-034",
+    "reason": "length"
+  },
+  {
+    "iteration": 11,
+    "kind": "token",
+    "request_id": "request-035",
+    "token_id": 501,
+    "token_index": 7
+  },
+  {
+    "iteration": 11,
+    "kind": "token",
+    "request_id": "request-039",
+    "token_id": 13,
+    "token_index": 9
+  },
+  {
+    "iteration": 11,
+    "kind": "token",
+    "request_id": "request-042",
+    "token_id": 82599,
+    "token_index": 8
+  },
+  {
+    "iteration": 11,
+    "kind": "finished",
+    "request_id": "request-042",
+    "reason": "length"
+  },
+  {
+    "iteration": 11,
+    "kind": "token",
+    "request_id": "request-043",
+    "token_id": 15634,
+    "token_index": 8
+  },
+  {
+    "iteration": 11,
+    "kind": "token",
+    "request_id": "request-047",
+    "token_id": 369,
+    "token_index": 9
+  },
+  {
+    "iteration": 12,
+    "kind": "batch",
+    "phase": "decode",
+    "request_ids": [
+      "request-003",
+      "request-007",
+      "request-011",
+      "request-015",
+      "request-019",
+      "request-023",
+      "request-026",
+      "request-027",
+      "request-031",
+      "request-035",
+      "request-039",
+      "request-043",
+      "request-047"
+    ],
+    "token_counts": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  {
+    "iteration": 12,
+    "kind": "token",
+    "request_id": "request-003",
+    "token_id": 264,
+    "token_index": 11
+  },
+  {
+    "iteration": 12,
+    "kind": "token",
+    "request_id": "request-007",
+    "token_id": 264,
+    "token_index": 10
+  },
+  {
+    "iteration": 12,
+    "kind": "token",
+    "request_id": "request-011",
+    "token_id": 8500,
+    "token_index": 11
+  },
+  {
+    "iteration": 12,
+    "kind": "token",
+    "request_id": "request-015",
+    "token_id": 279,
+    "token_index": 10
+  },
+  {
+    "iteration": 12,
+    "kind": "token",
+    "request_id": "request-019",
+    "token_id": 279,
+    "token_index": 11
+  },
+  {
+    "iteration": 12,
+    "kind": "token",
+    "request_id": "request-023",
+    "token_id": 304,
+    "token_index": 10
+  },
+  {
+    "iteration": 12,
+    "kind": "token",
+    "request_id": "request-026",
+    "token_id": 4628,
+    "token_index": 8
+  },
+  {
+    "iteration": 12,
+    "kind": "finished",
+    "request_id": "request-026",
+    "reason": "length"
+  },
+  {
+    "iteration": 12,
+    "kind": "token",
+    "request_id": "request-027",
+    "token_id": 323,
+    "token_index": 10
+  },
+  {
+    "iteration": 12,
+    "kind": "token",
+    "request_id": "request-031",
+    "token_id": 678,
+    "token_index": 10
+  },
+  {
+    "iteration": 12,
+    "kind": "token",
+    "request_id": "request-035",
+    "token_id": 8500,
+    "token_index": 8
+  },
+  {
+    "iteration": 12,
+    "kind": "token",
+    "request_id": "request-039",
+    "token_id": 1096,
+    "token_index": 10
+  },
+  {
+    "iteration": 12,
+    "kind": "token",
+    "request_id": "request-043",
+    "token_id": 264,
+    "token_index": 9
+  },
+  {
+    "iteration": 12,
+    "kind": "token",
+    "request_id": "request-047",
+    "token_id": 1817,
+    "token_index": 10
+  },
+  {
+    "iteration": 13,
+    "kind": "batch",
+    "phase": "decode",
+    "request_ids": [
+      "request-003",
+      "request-007",
+      "request-011",
+      "request-015",
+      "request-019",
+      "request-023",
+      "request-027",
+      "request-031",
+      "request-035",
+      "request-039",
+      "request-043",
+      "request-047"
+    ],
+    "token_counts": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  {
+    "iteration": 13,
+    "kind": "token",
+    "request_id": "request-003",
+    "token_id": 882,
+    "token_index": 12
+  },
+  {
+    "iteration": 13,
+    "kind": "finished",
+    "request_id": "request-003",
+    "reason": "length"
+  },
+  {
+    "iteration": 13,
+    "kind": "token",
+    "request_id": "request-007",
+    "token_id": 10997,
+    "token_index": 11
+  },
+  {
+    "iteration": 13,
+    "kind": "token",
+    "request_id": "request-011",
+    "token_id": 3118,
+    "token_index": 12
+  },
+  {
+    "iteration": 13,
+    "kind": "finished",
+    "request_id": "request-011",
+    "reason": "length"
+  },
+  {
+    "iteration": 13,
+    "kind": "token",
+    "request_id": "request-015",
+    "token_id": 1790,
+    "token_index": 11
+  },
+  {
+    "iteration": 13,
+    "kind": "token",
+    "request_id": "request-019",
+    "token_id": 1614,
+    "token_index": 12
+  },
+  {
+    "iteration": 13,
+    "kind": "finished",
+    "request_id": "request-019",
+    "reason": "length"
+  },
+  {
+    "iteration": 13,
+    "kind": "token",
+    "request_id": "request-023",
+    "token_id": 279,
+    "token_index": 11
+  },
+  {
+    "iteration": 13,
+    "kind": "token",
+    "request_id": "request-027",
+    "token_id": 279,
+    "token_index": 11
+  },
+  {
+    "iteration": 13,
+    "kind": "token",
+    "request_id": "request-031",
+    "token_id": 11211,
+    "token_index": 11
+  },
+  {
+    "iteration": 13,
+    "kind": "token",
+    "request_id": "request-035",
+    "token_id": 13,
+    "token_index": 9
+  },
+  {
+    "iteration": 13,
+    "kind": "token",
+    "request_id": "request-039",
+    "token_id": 374,
+    "token_index": 11
+  },
+  {
+    "iteration": 13,
+    "kind": "token",
+    "request_id": "request-043",
+    "token_id": 3950,
+    "token_index": 10
+  },
+  {
+    "iteration": 13,
+    "kind": "token",
+    "request_id": "request-047",
+    "token_id": 6193,
+    "token_index": 11
+  },
+  {
+    "iteration": 14,
+    "kind": "batch",
+    "phase": "decode",
+    "request_ids": [
+      "request-007",
+      "request-015",
+      "request-023",
+      "request-027",
+      "request-031",
+      "request-035",
+      "request-039",
+      "request-043",
+      "request-047"
+    ],
+    "token_counts": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  {
+    "iteration": 14,
+    "kind": "token",
+    "request_id": "request-007",
+    "token_id": 315,
+    "token_index": 12
+  },
+  {
+    "iteration": 14,
+    "kind": "finished",
+    "request_id": "request-007",
+    "reason": "length"
+  },
+  {
+    "iteration": 14,
+    "kind": "token",
+    "request_id": "request-015",
+    "token_id": 3950,
+    "token_index": 12
+  },
+  {
+    "iteration": 14,
+    "kind": "finished",
+    "request_id": "request-015",
+    "reason": "length"
+  },
+  {
+    "iteration": 14,
+    "kind": "token",
+    "request_id": "request-023",
+    "token_id": 9934,
+    "token_index": 12
+  },
+  {
+    "iteration": 14,
+    "kind": "finished",
+    "request_id": "request-023",
+    "reason": "length"
+  },
+  {
+    "iteration": 14,
+    "kind": "token",
+    "request_id": "request-027",
+    "token_id": 1555,
+    "token_index": 12
+  },
+  {
+    "iteration": 14,
+    "kind": "finished",
+    "request_id": "request-027",
+    "reason": "length"
+  },
+  {
+    "iteration": 14,
+    "kind": "token",
+    "request_id": "request-031",
+    "token_id": 304,
+    "token_index": 12
+  },
+  {
+    "iteration": 14,
+    "kind": "finished",
+    "request_id": "request-031",
+    "reason": "length"
+  },
+  {
+    "iteration": 14,
+    "kind": "token",
+    "request_id": "request-035",
+    "token_id": 1096,
+    "token_index": 10
+  },
+  {
+    "iteration": 14,
+    "kind": "token",
+    "request_id": "request-039",
+    "token_id": 2598,
+    "token_index": 12
+  },
+  {
+    "iteration": 14,
+    "kind": "finished",
+    "request_id": "request-039",
+    "reason": "length"
+  },
+  {
+    "iteration": 14,
+    "kind": "token",
+    "request_id": "request-043",
+    "token_id": 13,
+    "token_index": 11
+  },
+  {
+    "iteration": 14,
+    "kind": "token",
+    "request_id": "request-047",
+    "token_id": 13,
+    "token_index": 12
+  },
+  {
+    "iteration": 14,
+    "kind": "finished",
+    "request_id": "request-047",
+    "reason": "length"
+  },
+  {
+    "iteration": 15,
+    "kind": "batch",
+    "phase": "decode",
+    "request_ids": [
+      "request-035",
+      "request-043"
+    ],
+    "token_counts": [
+      1,
+      1
+    ]
+  },
+  {
+    "iteration": 15,
+    "kind": "token",
+    "request_id": "request-035",
+    "token_id": 374,
+    "token_index": 11
+  },
+  {
+    "iteration": 15,
+    "kind": "token",
+    "request_id": "request-043",
+    "token_id": 576,
+    "token_index": 12
+  },
+  {
+    "iteration": 15,
+    "kind": "finished",
+    "request_id": "request-043",
+    "reason": "length"
+  },
+  {
+    "iteration": 16,
+    "kind": "batch",
+    "phase": "decode",
+    "request_ids": [
+      "request-035"
+    ],
+    "token_counts": [
+      1
+    ]
+  },
+  {
+    "iteration": 16,
+    "kind": "token",
+    "request_id": "request-035",
+    "token_id": 264,
+    "token_index": 12
+  },
+  {
+    "iteration": 16,
+    "kind": "finished",
+    "request_id": "request-035",
+    "reason": "length"
+  }
+]

@@ -1,0 +1,27 @@
+{
+  "model": "Qwen/Qwen2.5-0.5B",
+  "revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+  "max_tokens": 2,
+  "workload": "data/wikitext2-qwen-128.jsonl",
+  "workload_sha256": "74c270dcbbbf54a7b7d8d273a7bd63b7f30a6c18333467a038e5e914a30a0ad5",
+  "command": "python benchmarks/serving_benchmark.py gold --url http://127.0.0.1:8001 --workload data/wikitext2-qwen-128.jsonl --requests 2 --max-tokens 2 --output artifacts/m6-gold-smoke.json --server-command 'python benchmarks/hf_reference_server.py --model-dir models/Qwen2.5-0.5B --device cuda --host 127.0.0.1 --port 8001'",
+  "server_command": "python benchmarks/hf_reference_server.py --model-dir models/Qwen2.5-0.5B --device cuda --host 127.0.0.1 --port 8001",
+  "outputs": [
+    {
+      "prompt_id": "wikitext2-test-000",
+      "token_ids": [
+        6798,
+        75526
+      ],
+      "finish_reason": "length"
+    },
+    {
+      "prompt_id": "wikitext2-test-001",
+      "token_ids": [
+        1038,
+        20590
+      ],
+      "finish_reason": "length"
+    }
+  ]
+}

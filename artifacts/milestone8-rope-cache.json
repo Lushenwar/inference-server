@@ -1,0 +1,8 @@
+{
+  "live_requests": 0,
+  "live_blocks": 0,
+  "iteration": 3334,
+  "reserved_bytes": 251658240,
+  "captured_utc": "2026-12-02T17:47:06.613047+00:00",
+  "url": "http://127.0.0.1:8000/benchmark/cache"
+}

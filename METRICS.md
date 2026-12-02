@@ -1,0 +1,513 @@
+# Milestone 1 correctness measurements
+
+- Run time (UTC): 2026-12-02T05:48:58.084143+00:00
+- Hardware: NVIDIA L4 (device: cuda)
+- Model: Qwen/Qwen2.5-0.5B, revision `060db6499f32faf8b98477b0a26969ef7d8b9987`
+- Settings: float32; eager reference attention; TF32 disabled; no KV cache; unpadded single prompt; EOS does not stop the fixed-length greedy check.
+- Software: Python 3.12.15, PyTorch 2.11.0+cu128, Transformers 4.51.3, PyTorch CUDA build 12.8.
+- Prompt: Explain in simple terms how a computer stores information.
+- Prompt token count: 11
+- Logit values compared: 1671296 (all prompt positions and vocabulary entries)
+- Maximum absolute logit difference: 1.907348633e-05 (required: < 0.001)
+- Greedy token IDs matched: 50 of 50; exact match: True.
+
+Run from `inference-server` after installing the dependencies and downloading the pinned model:
+
+```sh
+python tests/test_reference.py --device cuda --steps 50 --write-metrics --record-evidence
+```
+
+# Milestone 2 cache correctness and decode throughput
+
+- Run time (UTC): 2026-12-02T05:57:22.535228+00:00
+- Hardware: NVIDIA L4 (device: cuda)
+- Model: Qwen/Qwen2.5-0.5B, revision `060db6499f32faf8b98477b0a26969ef7d8b9987`
+- Software: Python 3.12.15, PyTorch 2.11.0+cu128, Transformers 4.51.3, PyTorch CUDA build 12.8.
+- Settings: float32; TF32 disabled; no sampling; fixed-length greedy decoding; no EOS early stop; single unpadded request.
+- Correctness: 50 generated tokens per prompt; all vocabulary logits checked at each prefix and for whole and chunked prefills. `[newline]` marks a newline in a prompt.
+
+| Correctness prompt | Prompt tokens | Maximum absolute logit difference | Greedy tokens matched |
+| --- | ---: | ---: | ---: |
+| `Explain in simple terms how a computer stores information.` | 11 | 0.0002288818359 | 50 of 50 |
+| `def fibonacci(n): [newline]     """Return the nth Fibonacci number.""" [newline] ` | 12 | 4.196166992e-05 | 50 of 50 |
+
+- Absolute logit tolerance: less than 0.001.
+- Benchmark prompt: Explain in simple terms how a computer stores information.
+- Prompt tokens: 11; cache capacity: 139 tokens.
+- Decode calls timed per run: 128; warm-up pairs: 2; measured pairs: 5.
+- Prefill, the first predicted token, cache allocation/reset, and output comparison are outside the timer; each timed call predicts one subsequent token. Both paths use last-position logits. GPU synchronization brackets each timed run, and run order alternates.
+
+| Method | Median decode throughput (tokens/s) | Median timed duration (s) |
+| --- | ---: | ---: |
+| uncached | 30.720828 | 4.166554 |
+| cached | 30.384875 | 4.212622 |
+
+Run from `inference-server` after installing dependencies and downloading the model:
+
+```sh
+python benchmarks/benchmark_kv_cache.py --device cuda --correctness-steps 50 --decode-steps 128 --warmups 2 --repeats 5 --write-metrics --record-evidence
+```
+
+# Milestone 3 paged cache correctness and memory
+
+- Run time (UTC): 2026-12-02T06:09:57.084018+00:00
+- Hardware: NVIDIA L4 (device: cuda)
+- Model: Qwen/Qwen2.5-0.5B, revision `060db6499f32faf8b98477b0a26969ef7d8b9987`
+- Software: Python 3.12.15, PyTorch 2.11.0+cu128, Transformers 4.51.3, PyTorch CUDA build 12.8.
+- Settings: float32, TF32 disabled, one sequence at a time, block size 16, fixed-length greedy decoding with no EOS early stop; 50 tokens per prompt.
+- Correctness compares paged with contiguous-cache logits on whole and chunked prefill and at each decode step; `[newline]` marks a newline in a prompt.
+
+| Prompt | Prompt tokens | Max absolute logit difference | Greedy tokens matched | Final live blocks |
+| --- | ---: | ---: | ---: | ---: |
+| `Explain in simple terms how a computer stores information.` | 11 | 0 | 50 of 50 | 4 |
+| `def fibonacci(n): [newline]     """Return the nth Fibonacci number.""" [newline] ` | 12 | 0 | 50 of 50 | 4 |
+| `A language model reads a prompt one token at a time. For every layer it creates keys and values that describe earlier tokens. A cache can keep those values so the model does not need to recompute them. When a sequence grows across a block boundary, the next token uses a new block. A correct implementation must preserve the ordering of all earlier positions.` | 71 | 5.650520325e-05 | 50 of 50 | 8 |
+
+- Required maximum absolute logit difference: less than 0.001.
+- Memory prompt: A language model reads a prompt one token at a time. For every layer it creates keys and values that describe earlier tokens. A cache can keep those values so the model does not need to recompute them. When a sequence grows across a block boundary, the next token uses a new block. A correct implementation must preserve the ordering of all earlier positions.
+- Memory prompt tokens: 71; physical block tensor bytes: 393216.
+- Before each capacity trial, synchronize and empty PyTorch's unused CUDA cache. Allocated delta is measured relative to the model-and-input baseline after outputs are released. Peak allocated delta is the peak during the most recent forward, including all model temporaries and gather buffers, not a measurement of gather buffers alone. Reserved bytes include PyTorch's allocator reserve.
+
+- Capacity 64 baseline: 1986421248 allocated bytes, 2120220672 reserved bytes.
+- Capacity 512 baseline: 1986421248 allocated bytes, 2120220672 reserved bytes.
+
+| Capacity | Phase | Tokens | Live blocks | Cache tensor bytes | CUDA allocated delta bytes | Peak allocated delta bytes | CUDA reserved bytes |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 64 | active | 0 | 0 | 0 | 0 | 0 | 2120220672 |
+| 64 | active | 1 | 1 | 393216 | 393216 | 1004544 | 2120220672 |
+| 64 | active | 15 | 1 | 393216 | 393216 | 1360896 | 2120220672 |
+| 64 | active | 16 | 1 | 393216 | 393216 | 1004544 | 2120220672 |
+| 64 | active | 17 | 2 | 786432 | 786432 | 1397760 | 2120220672 |
+| 64 | active | 31 | 2 | 786432 | 786432 | 1754112 | 2120220672 |
+| 64 | active | 32 | 2 | 786432 | 786432 | 1397760 | 2120220672 |
+| 64 | active | 33 | 3 | 1179648 | 1179648 | 1790976 | 2120220672 |
+| 64 | active | 48 | 3 | 1179648 | 1179648 | 2216448 | 2120220672 |
+| 64 | reset | 0 | 0 | 0 | 0 | 0 | 2120220672 |
+| 512 | active | 0 | 0 | 0 | 0 | 0 | 2120220672 |
+| 512 | active | 1 | 1 | 393216 | 393216 | 1004544 | 2120220672 |
+| 512 | active | 15 | 1 | 393216 | 393216 | 1360896 | 2120220672 |
+| 512 | active | 16 | 1 | 393216 | 393216 | 1004544 | 2120220672 |
+| 512 | active | 17 | 2 | 786432 | 786432 | 1397760 | 2120220672 |
+| 512 | active | 31 | 2 | 786432 | 786432 | 1754112 | 2120220672 |
+| 512 | active | 32 | 2 | 786432 | 786432 | 1397760 | 2120220672 |
+| 512 | active | 33 | 3 | 1179648 | 1179648 | 1790976 | 2120220672 |
+| 512 | active | 48 | 3 | 1179648 | 1179648 | 2216448 | 2120220672 |
+| 512 | reset | 0 | 0 | 0 | 0 | 0 | 2120220672 |
+
+Run from `inference-server` after installing dependencies and downloading the model:
+
+```sh
+python benchmarks/verify_paged_cache.py --device cuda --steps 50 --small-capacity 64 --large-capacity 512 --write-metrics --record-evidence
+```
+
+# Milestone 4 continuous batching correctness
+
+- Run time (UTC): 2026-12-02T06:23:56.446366+00:00
+- Hardware: NVIDIA L4 (device: cuda)
+- Model: Qwen/Qwen2.5-0.5B, revision `060db6499f32faf8b98477b0a26969ef7d8b9987`
+- Software: Python 3.12.15, PyTorch 2.11.0+cu128, Transformers 4.51.3, PyTorch CUDA build 12.8.
+- Settings: float32; TF32 disabled; greedy decoding without EOS early stop; single-worker packed projections with per-sequence paged attention; references independently recompute each full prefix.
+- The concurrent scenario submits its second group after the first group starts decoding. The forced-preemption scenario also verifies rejection of a request that cannot fit alone.
+
+| Scenario | Requests matched | Generated tokens | Prompt token range | Requested token range | Peak outstanding | Iterations | Batch calls | Max batch sequences | Max decode batch | Preemptions | Recomputation completions | Late arrivals admitted | Blocks after |
+| --- | ---: | ---: | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: |
+| concurrent | 50 of 50 | 394 | 4–48 | 4–13 | 50 | 16 | 19 | 47 | 47 | 0 | 0 | 25 of 25 | 0 |
+| forced_preemption | 2 of 2 | 8 | 15–15 | 4–4 | 2 | 6 | 7 | 2 | 2 | 1 | 1 | 0 of 0 | 0 |
+
+- concurrent settings: pool 256 blocks; max active 50; prefill token budget 384; chunk size 16.
+- forced_preemption settings: pool 2 blocks; max active 2; prefill token budget 32; chunk size 16.
+
+- Event traces: `artifacts/milestone4-concurrent-trace.json` and `artifacts/milestone4-preemption-trace.json` (paths relative to `inference-server`).
+
+Run from `inference-server` after installing dependencies and downloading the model:
+
+```sh
+python benchmarks/verify_scheduler.py --device cuda --requests 50 --pool-blocks 256 --max-active 50 --prefill-budget 384 --prefill-chunk 16 --max-iterations 400 --write-metrics --write-trace --record-evidence
+```
+
+# Milestone 5 completions API correctness (CPU)
+
+- Run time (UTC): 2026-12-02T06:58:47.408009+00:00
+- Hardware: GenuineIntel x86_64 virtual CPU (model name unavailable; family 6, model 63) (device: cpu); PyTorch threads: 4.
+- Model: Qwen/Qwen2.5-0.5B, revision `060db6499f32faf8b98477b0a26969ef7d8b9987`
+- Software: Python 3.12.15, PyTorch 2.15.0+cpu, Transformers 4.51.3, FastAPI 0.115.12, Uvicorn 0.34.3, HTTPX 0.28.1.
+- Settings: float32; TF32 disabled; greedy decoding; max tokens 4; pool 16 blocks; max active 4; prefill budget 256; prefill chunk 32; event buffer 64; max inflight 128.
+- Loopback HTTP used real Qwen weights. Baselines independently recomputed the entire prefix. A test-only gate paused an actual forward to verify early streaming, overlapping submissions and disconnect cleanup.
+
+- Prompt: The capital of France is (prompt tokens: 5; baseline completion tokens: 4; finish reason: length).
+- Prompt: A cat says (prompt tokens: 3; baseline completion tokens: 4; finish reason: length).
+
+| Scenario | HTTP requests | Complete responses matched | SSE done markers | Early-stream checks passed | Disconnect cancellations verified | Max batch sequences | Live requests after | Live blocks after |
+| --- | ---: | --- | ---: | --- | --- | ---: | ---: | ---: |
+| nonstream | 1 | 1 of 1 | 0 | 0 of 0 | 0 of 0 | 1 | 0 | 0 |
+| stream | 1 | 1 of 1 | 1 | 1 of 1 | 0 of 0 | 1 | 0 | 0 |
+| concurrent | 2 | 2 of 2 | 0 | 0 of 0 | 0 of 0 | 2 | 0 | 0 |
+| disconnect | 1 | 0 of 0 | 0 | 1 of 1 | 1 of 1 | 1 | 0 | 0 |
+
+Run from `inference-server` after installing dependencies and downloading the model:
+
+```sh
+python benchmarks/verify_http_server.py --device cpu --threads 4 --max-tokens 4 --write-metrics --record-evidence
+```
+
+# Milestone 5 completions API correctness (CUDA)
+
+- Run time (UTC): 2026-12-02T07:05:30.392170+00:00
+- Hardware: NVIDIA L4 (device: cuda); PyTorch threads: 4.
+- Model: Qwen/Qwen2.5-0.5B, revision `060db6499f32faf8b98477b0a26969ef7d8b9987`
+- Software: Python 3.12.15, PyTorch 2.11.0+cu128, Transformers 4.51.3, FastAPI 0.115.12, Uvicorn 0.34.3, HTTPX 0.28.1.
+- Settings: float32; TF32 disabled; greedy decoding; max tokens 4; pool 16 blocks; max active 4; prefill budget 256; prefill chunk 32; event buffer 64; max inflight 128.
+- Loopback HTTP used real Qwen weights. Baselines independently recomputed the entire prefix. A test-only gate paused an actual forward to verify early streaming, overlapping submissions and disconnect cleanup.
+
+- Prompt: The capital of France is (prompt tokens: 5; baseline completion tokens: 4; finish reason: length).
+- Prompt: A cat says (prompt tokens: 3; baseline completion tokens: 4; finish reason: length).
+
+| Scenario | HTTP requests | Complete responses matched | SSE done markers | Early-stream checks passed | Disconnect cancellations verified | Max batch sequences | Live requests after | Live blocks after |
+| --- | ---: | --- | ---: | --- | --- | ---: | ---: | ---: |
+| nonstream | 1 | 1 of 1 | 0 | 0 of 0 | 0 of 0 | 1 | 0 | 0 |
+| stream | 1 | 1 of 1 | 1 | 1 of 1 | 0 of 0 | 1 | 0 | 0 |
+| concurrent | 2 | 2 of 2 | 0 | 0 of 0 | 0 of 0 | 2 | 0 | 0 |
+| disconnect | 1 | 0 of 0 | 0 | 1 of 1 | 1 of 1 | 1 | 0 | 0 |
+
+Run from `inference-server` after installing dependencies and downloading the model:
+
+```sh
+python benchmarks/verify_http_server.py --device cuda --threads 4 --max-tokens 4 --write-metrics --record-evidence
+```
+
+# Milestone 6 serving benchmark (hf-generate)
+
+For a fresh measurement, choose a new `--output` path and omit `--table-id` and `--write-metrics` to preserve the recorded evidence and this file. The commands below are the exact commands used for the recorded runs; they refuse to overwrite existing trace files.
+
+- Hardware: NVIDIA L4; NVIDIA driver: 580.178.04; model: Qwen/Qwen2.5-0.5B, revision `060db6499f32faf8b98477b0a26969ef7d8b9987`.
+- Settings: float32, greedy, EOS enabled, prefix caching disabled; one backend on the GPU at a time.
+- Reference implementation: one serial `generate()` worker using eager attention, with TF32 disabled.
+- Workload: 64 fixed real-text prompts, each 128 tokens; maximum 32 generated tokens; 3 repetitions per concurrency and 4 separate warm-up requests.
+- Each backend first passed a per-prompt token-ID and finish-reason check against the Hugging Face greedy reference.
+- Throughput is the median of repetition-level output-token counts divided by first-submission-to-last-completion time. TTFT and ITL percentiles are pooled across requests using the nearest-rank definition; ITL excludes the first token. TTFT is client-observed first token arrival. If multiple tokens occur in one HTTPX body chunk, their individual arrival intervals cannot be resolved and ITL percentiles are not reported for that configuration.
+
+| Concurrency | Successful / attempted | Output tokens | Median throughput (tokens/s) | TTFT p50 (ms) | TTFT p99 (ms) | ITL p50 (ms) | ITL p99 (ms) | TTFT samples | Observable ITL samples | Grouped token chunks |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 192 / 192 | 6096 | 31.394338 | 39.240808 | 43.024991 | 31.266210 | 35.064941 | 192 | 5904 | 0 |
+| 8 | 192 / 192 | 6096 | 31.425074 | 7151.031102 | 7226.651886 | 31.332158 | 35.307339 | 192 | 5904 | 0 |
+| 32 | 192 / 192 | 6096 | 31.457664 | 31029.373154 | 31626.368505 | 31.279298 | 35.175157 | 192 | 5904 | 0 |
+| 64 | 192 / 192 | 6096 | 31.306046 | 31700.505744 | 63871.276240 | 31.470415 | 35.464705 | 192 | 5904 | 0 |
+
+- Server software: PyTorch 2.11.0+cu128, Transformers 4.51.3, FastAPI 0.115.12, Uvicorn 0.34.3, HTTPX 0.28.1.
+- Workload file: `data/wikitext2-qwen-128.jsonl`; SHA-256 `74c270dcbbbf54a7b7d8d273a7bd63b7f30a6c18333467a038e5e914a30a0ad5`; gold reference: `artifacts/milestone6-hf-gold.json`.
+- Raw traces and per-repetition durations: `artifacts/milestone6-hf-traces.json`.
+- Gold reference server command: `python benchmarks/hf_reference_server.py --model-dir models/Qwen2.5-0.5B --device cuda --host 127.0.0.1 --port 8001`.
+- Gold generation command: `python benchmarks/serving_benchmark.py gold --url http://127.0.0.1:8001 --workload data/wikitext2-qwen-128.jsonl --requests 64 --max-tokens 32 --output artifacts/milestone6-hf-gold.json --server-command 'python benchmarks/hf_reference_server.py --model-dir models/Qwen2.5-0.5B --device cuda --host 127.0.0.1 --port 8001'`.
+- Measured server command: `python benchmarks/hf_reference_server.py --model-dir models/Qwen2.5-0.5B --device cuda --host 127.0.0.1 --port 8001`.
+
+Run from `inference-server`:
+
+```sh
+python benchmarks/serving_benchmark.py run --backend hf-generate --url http://127.0.0.1:8001 --workload data/wikitext2-qwen-128.jsonl --gold artifacts/milestone6-hf-gold.json --requests 64 --max-tokens 32 --concurrency 1 8 32 64 --repeats 3 --warmups 4 --output artifacts/milestone6-hf-traces.json --server-versions 'PyTorch 2.11.0+cu128, Transformers 4.51.3, FastAPI 0.115.12, Uvicorn 0.34.3, HTTPX 0.28.1' --server-command 'python benchmarks/hf_reference_server.py --model-dir models/Qwen2.5-0.5B --device cuda --host 127.0.0.1 --port 8001' --table-id C-e16323864ce6 --write-metrics
+```
+
+# Milestone 6 serving benchmark (handwritten)
+
+- Hardware: NVIDIA L4; NVIDIA driver: 580.178.04; model: Qwen/Qwen2.5-0.5B, revision `060db6499f32faf8b98477b0a26969ef7d8b9987`.
+- Settings: float32, greedy, EOS enabled, prefix caching disabled; one backend on the GPU at a time.
+- Workload: 64 fixed real-text prompts, each 128 tokens; maximum 32 generated tokens; 3 repetitions per concurrency and 4 separate warm-up requests.
+- Each backend first passed a per-prompt token-ID and finish-reason check against the Hugging Face greedy reference.
+- Throughput is the median of repetition-level output-token counts divided by first-submission-to-last-completion time. TTFT and ITL percentiles are pooled across requests using the nearest-rank definition; ITL excludes the first token. TTFT is client-observed first token arrival. If multiple tokens occur in one HTTPX body chunk, their individual arrival intervals cannot be resolved and ITL percentiles are not reported for that configuration.
+
+| Concurrency | Successful / attempted | Output tokens | Median throughput (tokens/s) | TTFT p50 (ms) | TTFT p99 (ms) | ITL p50 (ms) | ITL p99 (ms) | TTFT samples | Observable ITL samples | Grouped token chunks |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 192 / 192 | 6096 | 22.482405 | 167.273063 | 182.095445 | 40.015316 | 44.552638 | 192 | 5904 | 0 |
+| 8 | 192 / 192 | 6096 | 37.087740 | 947.586131 | 1047.960111 | 189.642307 | 218.585949 | 192 | 5904 | 0 |
+| 32 | 192 / 192 | 6096 | 39.963870 | 3478.070133 | 8311.885345 | 706.442345 | 746.073265 | 192 | 5904 | 0 |
+| 64 | 192 / 192 | 6096 | 40.160108 | 8208.151623 | 27058.033556 | 1067.091037 | 1431.771664 | 192 | 5904 | 0 |
+
+- Server software: PyTorch 2.11.0+cu128, Transformers 4.51.3 tokenizer, FastAPI 0.115.12, Uvicorn 0.34.3; prefill budget 256, chunk 32.
+- Workload file: `data/wikitext2-qwen-128.jsonl`; SHA-256 `74c270dcbbbf54a7b7d8d273a7bd63b7f30a6c18333467a038e5e914a30a0ad5`; gold reference: `artifacts/milestone6-hf-gold.json`.
+- Raw traces and per-repetition durations: `artifacts/milestone6-handwritten-traces.json`.
+- Gold reference server command: `python benchmarks/hf_reference_server.py --model-dir models/Qwen2.5-0.5B --device cuda --host 127.0.0.1 --port 8001`.
+- Gold generation command: `python benchmarks/serving_benchmark.py gold --url http://127.0.0.1:8001 --workload data/wikitext2-qwen-128.jsonl --requests 64 --max-tokens 32 --output artifacts/milestone6-hf-gold.json --server-command 'python benchmarks/hf_reference_server.py --model-dir models/Qwen2.5-0.5B --device cuda --host 127.0.0.1 --port 8001'`.
+- Measured server command: `python server.py --device cuda --host 127.0.0.1 --port 8000 --pool-blocks 640 --max-active 64 --max-output-tokens 32`.
+
+Run from `inference-server`:
+
+```sh
+python benchmarks/serving_benchmark.py run --backend handwritten --url http://127.0.0.1:8000 --workload data/wikitext2-qwen-128.jsonl --gold artifacts/milestone6-hf-gold.json --requests 64 --max-tokens 32 --concurrency 1 8 32 64 --repeats 3 --warmups 4 --output artifacts/milestone6-handwritten-traces.json --server-versions 'PyTorch 2.11.0+cu128, Transformers 4.51.3 tokenizer, FastAPI 0.115.12, Uvicorn 0.34.3; prefill budget 256, chunk 32' --server-command 'python server.py --device cuda --host 127.0.0.1 --port 8000 --pool-blocks 640 --max-active 64 --max-output-tokens 32' --table-id C-e16323864ce6 --write-metrics
+```
+
+# Milestone 6 serving benchmark (vllm)
+
+- Hardware: NVIDIA L4; NVIDIA driver: 580.178.04; model: Qwen/Qwen2.5-0.5B, revision `060db6499f32faf8b98477b0a26969ef7d8b9987`.
+- Settings: float32, greedy, EOS enabled, prefix caching disabled; one backend on the GPU at a time.
+- Workload: 64 fixed real-text prompts, each 128 tokens; maximum 32 generated tokens; 3 repetitions per concurrency and 4 separate warm-up requests.
+- Each backend first passed a per-prompt token-ID and finish-reason check against the Hugging Face greedy reference.
+- Throughput is the median of repetition-level output-token counts divided by first-submission-to-last-completion time. TTFT and ITL percentiles are pooled across requests using the nearest-rank definition; ITL excludes the first token. TTFT is client-observed first token arrival. If multiple tokens occur in one HTTPX body chunk, their individual arrival intervals cannot be resolved and ITL percentiles are not reported for that configuration.
+
+| Concurrency | Successful / attempted | Output tokens | Median throughput (tokens/s) | TTFT p50 (ms) | TTFT p99 (ms) | ITL p50 (ms) | ITL p99 (ms) | TTFT samples | Observable ITL samples | Grouped token chunks |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 192 / 192 | 6096 | 31.994101 | 43.421442 | 47.384029 | 30.767607 | 33.280198 | 192 | 5904 | 0 |
+| 8 | 192 / 192 | 6096 | 256.103136 | 84.019640 | 378.754192 | 24.648480 | 95.440602 | 192 | 5904 | 0 |
+| 32 | 192 / 192 | 6096 | 461.824382 | 309.572712 | 1683.376870 | 34.636596 | 149.576216 | 192 | 5904 | 0 |
+| 64 | 192 / 192 | 6096 | 383.644076 | 1509.535087 | 4329.174717 | 103.943167 | 198.302154 | 192 | 5904 | 0 |
+
+- Server software: vLLM 0.10.2 V1, PyTorch 2.8.0+cu128, Transformers 4.55.2, FastAPI 0.165.0; FlexAttention float32.
+- The isolated reference environment's installed package versions are recorded in `artifacts/milestone6-vllm-environment.txt`. Its setup used `python -m venv "$HOME/vllm-0.10.2"`, `"$HOME/vllm-0.10.2/bin/python" -m pip install --no-cache-dir 'vllm==0.10.2' --extra-index-url https://download.pytorch.org/whl/cu128`, followed by `"$HOME/vllm-0.10.2/bin/python" -m pip install 'transformers==4.55.2' 'tokenizers==0.21.1'` and `"$HOME/vllm-0.10.2/bin/python" -m pip uninstall -y kernels`. The final environment passed `pip check`.
+- Workload file: `data/wikitext2-qwen-128.jsonl`; SHA-256 `74c270dcbbbf54a7b7d8d273a7bd63b7f30a6c18333467a038e5e914a30a0ad5`; gold reference: `artifacts/milestone6-hf-gold.json`.
+- Raw traces and per-repetition durations: `artifacts/milestone6-vllm-traces.json`.
+- Gold reference server command: `python benchmarks/hf_reference_server.py --model-dir models/Qwen2.5-0.5B --device cuda --host 127.0.0.1 --port 8001`.
+- Gold generation command: `python benchmarks/serving_benchmark.py gold --url http://127.0.0.1:8001 --workload data/wikitext2-qwen-128.jsonl --requests 64 --max-tokens 32 --output artifacts/milestone6-hf-gold.json --server-command 'python benchmarks/hf_reference_server.py --model-dir models/Qwen2.5-0.5B --device cuda --host 127.0.0.1 --port 8001'`.
+- Measured server command: `VLLM_USE_V1=1 $HOME/vllm-0.10.2/bin/vllm serve $PWD/models/Qwen2.5-0.5B --served-model-name Qwen/Qwen2.5-0.5B --dtype float32 --kv-cache-dtype auto --no-enable-prefix-caching --generation-config vllm --max-model-len 1024 --gpu-memory-utilization 0.5 --block-size 16 --num-gpu-blocks-override 640 --max-num-seqs 64 --max-num-batched-tokens 320 --host 127.0.0.1 --port 8002`.
+
+Run from `inference-server`:
+
+```sh
+python benchmarks/serving_benchmark.py run --backend vllm --url http://127.0.0.1:8002 --workload data/wikitext2-qwen-128.jsonl --gold artifacts/milestone6-hf-gold.json --requests 64 --max-tokens 32 --concurrency 1 8 32 64 --repeats 3 --warmups 4 --output artifacts/milestone6-vllm-traces.json --server-versions 'vLLM 0.10.2 V1, PyTorch 2.8.0+cu128, Transformers 4.55.2, FastAPI 0.165.0; FlexAttention float32' --server-command 'VLLM_USE_V1=1 $HOME/vllm-0.10.2/bin/vllm serve $PWD/models/Qwen2.5-0.5B --served-model-name Qwen/Qwen2.5-0.5B --dtype float32 --kv-cache-dtype auto --no-enable-prefix-caching --generation-config vllm --max-model-len 1024 --gpu-memory-utilization 0.5 --block-size 16 --num-gpu-blocks-override 640 --max-num-seqs 64 --max-num-batched-tokens 320 --host 127.0.0.1 --port 8002' --table-id C-e16323864ce6 --write-metrics
+```
+
+# Final regression suite
+
+On the L4 environment, the final `python -m pytest tests -q` run reported 90 passed and 1 deprecation warning in 26.17 seconds. The warning came from Starlette's use of a deprecated AnyIO alias.
+
+# Milestone 7 pooled attention correctness
+
+- Hardware: NVIDIA L4; model: Qwen/Qwen2.5-0.5B revision `060db6499f32faf8b98477b0a26969ef7d8b9987`.
+- Software: PyTorch 2.11.0+cu128, Triton 3.6.0, Transformers 4.51.3; float32 with TF32 disabled.
+- The pooled PyTorch and Triton paths use the same model and cache layout; checks cover full prefill logits, packed chunked prefill, decode logits, fragmented physical blocks, and greedy continuation. Prompts are defined in `validate_paged_cache.py`.
+
+| Prompt index | Prompt tokens | Greedy steps | Maximum absolute logit error | Absolute tolerance | Exact greedy IDs | Fragmented tables exercised | Live blocks after reset |
+| ---: | ---: | ---: | ---: | ---: | --- | --- | ---: |
+| 0 | 11 | 50 | 2.86102294922e-05 | 0.001 | True | True | 0 |
+| 1 | 12 | 50 | 2.71797180176e-05 | 0.001 | True | True | 0 |
+| 2 | 71 | 50 | 5.55515289307e-05 | 0.001 | True | True | 0 |
+
+- A separate constrained-pool test compares both paths to independent full-prefix greedy outputs and exercises preemption and recomputation.
+
+| Attention | Requests | Prompt tokens each | Generated tokens each | Exact greedy IDs | Preemptions | Recomputation completions | Live blocks after |
+| --- | ---: | ---: | ---: | --- | ---: | ---: | ---: |
+| torch | 2 | 15 | 4 | True | 1 | 1 | 0 |
+| triton | 2 | 15 | 4 | True | 1 | 1 | 0 |
+
+- Evidence tables: `C-e797a84c4086` and `C-64103161fb68`.
+
+Run from `inference-server`:
+
+```sh
+python validate_triton_attention.py --steps 50 --no-evidence
+python validate_triton_preemption.py --no-evidence
+```
+
+# Milestone 7 pooled attention serving comparison
+
+For a fresh measurement, choose new output paths for the traces and snapshots to preserve the recorded artifacts. The commands below are the exact commands used for these runs; the benchmark refuses to overwrite an existing trace.
+
+- Hardware: NVIDIA L4; driver 580.178.04; model Qwen/Qwen2.5-0.5B revision `060db6499f32faf8b98477b0a26969ef7d8b9987`.
+- Float32, TF32 disabled, greedy decoding, EOS enabled, prefix caching disabled; 64 real-text prompts of 128 tokens; maximum 32 new tokens; 3 repetitions and 4 sequential warm-up requests.
+- Both implementations use the same preallocated pool, scheduler, KV writes and HTTP service; only the attention backend changes. Each service ran alone on the GPU.
+- Correctness checks compare prompt IDs, generated token IDs and finish reasons with the independent Hugging Face gold reference before and during timed requests.
+- Throughput is the median of repetition-level output tokens divided by elapsed time from first submission through last completion. TTFT and ITL are client-observed pooled nearest-rank percentiles; unresolvable grouped chunks make ITL unreported.
+- Reserved bytes are the preallocated key and value tensor sizes, not CUDA allocator reservation or peak process memory. Live blocks are sampled once after each entire backend run, not peak occupancy.
+
+| Attention | Concurrency | Successful / attempted | Output tokens | Throughput (tokens/s) | TTFT p50 (ms) | TTFT p99 (ms) | ITL p50 (ms) | ITL p99 (ms) | TTFT samples | ITL samples | Grouped chunks | Pool bytes | Post-run live blocks |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| torch | 1 | 192 / 192 | 6096 | 22.239005 | 166.441416 | 178.122870 | 40.652552 | 45.023611 | 192 | 5904 | 0 | 251658240 | 0 |
+| torch | 8 | 192 / 192 | 6096 | 35.000799 | 980.450198 | 1100.852290 | 201.972362 | 229.283139 | 192 | 5904 | 0 | 251658240 | 0 |
+| torch | 32 | 192 / 192 | 6096 | 37.954096 | 3632.133087 | 8568.966215 | 746.689169 | 791.037822 | 192 | 5904 | 0 | 251658240 | 0 |
+| torch | 64 | 192 / 192 | 6096 | 38.121280 | 8309.955221 | 27902.902467 | 1128.098180 | 1504.583072 | 192 | 5904 | 0 | 251658240 | 0 |
+| triton | 1 | 192 / 192 | 6096 | 25.608715 | 152.267273 | 165.133672 | 35.043558 | 38.895355 | 192 | 5904 | 0 | 251658240 | 0 |
+| triton | 8 | 192 / 192 | 6096 | 59.447174 | 673.785934 | 702.177536 | 112.378910 | 149.028298 | 192 | 5904 | 0 | 251658240 | 0 |
+| triton | 32 | 192 / 192 | 6096 | 72.418107 | 1986.505741 | 4948.587290 | 372.043893 | 424.303827 | 192 | 5904 | 0 | 251658240 | 0 |
+| triton | 64 | 192 / 192 | 6096 | 73.892969 | 5238.938709 | 15373.567953 | 573.740626 | 786.029339 | 192 | 5904 | 0 | 251658240 | 0 |
+
+- Workload: `data/wikitext2-qwen-128.jsonl`, SHA-256 `74c270dcbbbf54a7b7d8d273a7bd63b7f30a6c18333467a038e5e914a30a0ad5`; gold reference: `artifacts/milestone6-hf-gold.json`; model and gold-generation details are in milestone 6 above.
+- Evidence table: `C-3522afa1fa55`; recovery command: `python benchmarks/report_pooled_comparison.py --table-id C-3522afa1fa55`.
+
+## torch reproduction
+
+- Software: PyTorch 2.11.0+cu128, Transformers 4.51.3, FastAPI 0.115.12, Uvicorn 0.34.3; pooled cache, prefill budget 256, chunk 32.
+- Raw request traces: `artifacts/milestone7-torch-traces.json`.
+- Post-run cache snapshot: `artifacts/milestone7-torch-cache.json` (UTC 2026-12-02T08:49:17.146812+00:00).
+
+From `inference-server`, run the server and then the benchmark in another shell:
+
+```sh
+python benchmarks/pooled_reference_server.py --attention-backend torch --pool-blocks 640 --max-active 64 --max-output-tokens 32
+python benchmarks/serving_benchmark.py run --backend pooled-torch --url http://127.0.0.1:8000 --workload data/wikitext2-qwen-128.jsonl --gold artifacts/milestone6-hf-gold.json --requests 64 --max-tokens 32 --concurrency 1 8 32 64 --repeats 3 --warmups 4 --output artifacts/milestone7-torch-traces.json --server-versions 'PyTorch 2.11.0+cu128, Transformers 4.51.3, FastAPI 0.115.12, Uvicorn 0.34.3; pooled cache, prefill budget 256, chunk 32' --server-command 'python benchmarks/pooled_reference_server.py --attention-backend torch --pool-blocks 640 --max-active 64 --max-output-tokens 32'
+python benchmarks/capture_pooled_cache.py --output artifacts/milestone7-torch-cache.json
+```
+
+## triton reproduction
+
+- Software: PyTorch 2.11.0+cu128, Triton 3.6.0, Transformers 4.51.3, FastAPI 0.115.12, Uvicorn 0.34.3; pooled cache, prefill budget 256, chunk 32.
+- Raw request traces: `artifacts/milestone7-triton-traces.json`.
+- Post-run cache snapshot: `artifacts/milestone7-triton-cache.json` (UTC 2026-12-02T09:01:00.260272+00:00).
+
+From `inference-server`, run the server and then the benchmark in another shell:
+
+```sh
+python benchmarks/pooled_reference_server.py --attention-backend triton --pool-blocks 640 --max-active 64 --max-output-tokens 32
+python benchmarks/serving_benchmark.py run --backend pooled-triton --url http://127.0.0.1:8000 --workload data/wikitext2-qwen-128.jsonl --gold artifacts/milestone6-hf-gold.json --requests 64 --max-tokens 32 --concurrency 1 8 32 64 --repeats 3 --warmups 4 --output artifacts/milestone7-triton-traces.json --server-versions 'PyTorch 2.11.0+cu128, Triton 3.6.0, Transformers 4.51.3, FastAPI 0.115.12, Uvicorn 0.34.3; pooled cache, prefill budget 256, chunk 32' --server-command 'python benchmarks/pooled_reference_server.py --attention-backend triton --pool-blocks 640 --max-active 64 --max-output-tokens 32'
+python benchmarks/capture_pooled_cache.py --output artifacts/milestone7-triton-cache.json
+```
+# Milestone 8 scheduler profiling
+
+- Hardware: NVIDIA L4; driver 580.178.04; PyTorch 2.11.0+cu128; model Qwen/Qwen2.5-0.5B revision `060db6499f32faf8b98477b0a26969ef7d8b9987`.
+- Pooled Triton, float32, TF32 disabled, greedy, EOS enabled; 8 real WikiText prompts, each 128 tokens, maximum 32 output tokens; pool 640 blocks, prefill budget 256 and chunk size 32.
+- This is a direct scheduler batch, not an HTTP service benchmark: all requests are submitted together, the scheduler limits active sequences, and model loading, tokenizer setup and initial pool creation are excluded. Every run verifies actual token IDs and finish reasons against the independent Hugging Face gold.
+- One full warmup per concurrency precedes unprofiled repeats; throughput is the median of generated tokens divided by full batch time, with a CUDA synchronization at each end. CPU time is process CPU time, which can include other threads. Peak allocated bytes are absolute PyTorch GPU allocation during the run, including model and pool; pool bytes are KV tensor storage only.
+
+| Concurrency | Requests | Repeats | Output tokens | Median throughput (tokens/s) | Median wall (s) | Median process CPU (s) | Peak allocated (bytes) | Pool (bytes) | Live blocks after | Correct |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| 1 | 8 | 3 | 247 | 27.053051 | 9.130209 | 8.850000 | 2240176640 | 251658240 | 0 | True |
+| 8 | 8 | 3 | 247 | 54.735653 | 4.512598 | 4.400000 | 2254861824 | 251658240 | 0 | True |
+
+- Phase rows come from a separate diagnostic pass synchronized at each scheduler step, so they are not the unprofiled throughput timing. A mixed step includes both prefill and decode and is not split between them.
+
+| Concurrency | Scheduler step type | Steps | Synchronized wall sum (ms) | Process CPU sum (ms) |
+| ---: | --- | ---: | ---: | ---: |
+| 1 | decode | 232 | 7789.398641 | 7600.000000 |
+| 1 | mixed | 7 | 481.964577 | 480.000000 |
+| 1 | prefill | 25 | 888.236103 | 860.000000 |
+| 8 | decode | 31 | 3953.839706 | 3850.000000 |
+| 8 | prefill | 4 | 593.155621 | 580.000000 |
+
+- The following diagnostic uses PyTorch Profiler on one prefill step and one decode step per concurrency, in another separate run. CPU self times include profiler effects and are not unprofiled timing estimates; GPU operator and kernel entries can overlap or be nested, so they must not be added together.
+
+| Concurrency | Profiled step | `cudaLaunchKernel` calls | CPU self time (µs) |
+| ---: | --- | ---: | ---: |
+| 1 | decode | 1161 | 9293.473 |
+| 1 | prefill | 1281 | 10000.037 |
+| 8 | decode | 5075 | 37014.492 |
+| 8 | prefill | 5459 | 39367.952 |
+
+- Workload SHA-256: `74c270dcbbbf54a7b7d8d273a7bd63b7f30a6c18333467a038e5e914a30a0ad5`; raw per-run and full operator records: `artifacts/milestone8-scheduler-profile.json`.
+- Captured tables: `C-92b046340adf` (baseline), `C-a21fc3dfddc8` (stages), `C-22a9dee1e5a6` (operators).
+- These measurements preceded the packed RoPE integration. To reproduce the original code, replace the script path below with `experiments/milestone8-baseline/benchmarks/profile_scheduler.py`, which imports the preserved baseline modules.
+- Fresh runs must use a new output path and omit `--record-evidence` to avoid overwriting the artifact or duplicating fixed evidence rows.
+
+Run from `inference-server`:
+
+```sh
+python benchmarks/profile_scheduler.py --requests 8 --concurrency 1 8 --repeats 3 --output artifacts/milestone8-scheduler-profile.json --record-evidence
+```
+
+# Milestone 8 HTTP optimization comparison
+
+- Each row is a separately run L4, float32, pooled Triton service using the pinned Qwen checkpoint and the 64-prompt real WikiText workload from milestone 7; max 32 output tokens, greedy EOS, no prefix caching, concurrency 8, three repeats, four warmups, and one service at a time.
+- Each request was checked against the independent gold token IDs and finish reason. Median output throughput is repetition-level token count divided by first-submission-to-last-completion time. Client-observed p99 values use nearest-rank pooling; inter-token latency is not reported if token events coalesce.
+- Pool bytes are preallocated KV tensor storage, not peak device or process memory. Trace files include the exact software versions, settings, request outcomes and individual arrival times.
+- The original baseline was recorded before integration changed root `model.py`; reproduce its server with `python experiments/milestone8-baseline/benchmarks/pooled_reference_server.py` and the same flags. The commands below record what actually ran at measurement time.
+
+| Approach | Output tokens | Throughput (tokens/s) | TTFT p99 (ms) | ITL p99 (ms) | Pool bytes | Correct |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Pooled Triton baseline | 6096 | 61.036802 | 685.241186 | 146.477066 | 251658240 | True |
+| Packed RoPE | 6096 | 132.349811 | 413.935278 | 81.939236 | 251658240 | True |
+| Baseline repeat | 6096 | 58.746696 | 713.202529 | 150.554274 | 251658240 | True |
+| Packed RoPE repeat | 6096 | 136.205572 | 397.015331 | 78.670792 | 251658240 | True |
+
+- Captured comparison table: `C-8a37cfde315a`. For fresh measurements use a new `--output` path to preserve original traces.
+
+## Pooled Triton baseline
+
+- Hardware: NVIDIA L4; raw trace: `artifacts/milestone8-http-baseline.json`; task: `T-a073f8a21744`.
+- Server software: PyTorch 2.11.0+cu128, Triton 3.6.0, Transformers 4.51.3, FastAPI 0.115.12, Uvicorn 0.34.3; pooled cache, prefill budget 256, chunk 32.
+
+| Repetition | Output tokens | Wall time (s) | Throughput (tokens/s) |
+| ---: | ---: | ---: | ---: |
+| 1 | 2032 | 33.346287 | 60.936320 |
+| 2 | 2032 | 33.145131 | 61.306139 |
+| 3 | 2032 | 33.291390 | 61.036802 |
+
+- Run the server and then the client in another shell, from `inference-server`:
+
+```sh
+python benchmarks/pooled_reference_server.py --attention-backend triton --pool-blocks 640 --max-active 64 --max-output-tokens 32
+python benchmarks/serving_benchmark.py run --backend pooled-triton-baseline --url http://127.0.0.1:8000 --workload data/wikitext2-qwen-128.jsonl --gold artifacts/milestone6-hf-gold.json --requests 64 --max-tokens 32 --concurrency 8 --repeats 3 --warmups 4 --output artifacts/milestone8-http-baseline.json --server-versions 'PyTorch 2.11.0+cu128, Triton 3.6.0, Transformers 4.51.3, FastAPI 0.115.12, Uvicorn 0.34.3; pooled cache, prefill budget 256, chunk 32' --server-command 'python benchmarks/pooled_reference_server.py --attention-backend triton --pool-blocks 640 --max-active 64 --max-output-tokens 32'
+```
+
+## Packed RoPE
+
+- Hardware: NVIDIA L4; raw trace: `artifacts/milestone8-rope-http.json`; task: `T-63bffa21a558`.
+- Server software: PyTorch 2.11.0+cu128, Triton 3.6.0, Transformers 4.51.3, FastAPI 0.115.12, Uvicorn 0.34.3; pooled cache, prefill budget 256, chunk 32.
+
+| Repetition | Output tokens | Wall time (s) | Throughput (tokens/s) |
+| ---: | ---: | ---: | ---: |
+| 1 | 2032 | 15.402628 | 131.925540 |
+| 2 | 2032 | 15.353252 | 132.349811 |
+| 3 | 2032 | 15.335402 | 132.503860 |
+
+- Run the server and then the client in another shell, from `inference-server`:
+
+```sh
+python experiments/milestone8-rope/benchmarks/pooled_reference_server.py --attention-backend triton --pool-blocks 640 --max-active 64 --max-output-tokens 32 --port 8000
+python benchmarks/serving_benchmark.py run --backend packed-rope --url http://127.0.0.1:8000 --workload data/wikitext2-qwen-128.jsonl --gold artifacts/milestone6-hf-gold.json --requests 64 --max-tokens 32 --concurrency 8 --repeats 3 --warmups 4 --output artifacts/milestone8-rope-http.json --server-versions 'PyTorch 2.11.0+cu128, Triton 3.6.0, Transformers 4.51.3, FastAPI 0.115.12, Uvicorn 0.34.3; pooled cache, prefill budget 256, chunk 32' --server-command 'python experiments/milestone8-rope/benchmarks/pooled_reference_server.py --attention-backend triton --pool-blocks 640 --max-active 64 --max-output-tokens 32 --port 8000'
+```
+
+## Baseline repeat
+
+- Hardware: NVIDIA L4; raw trace: `artifacts/milestone8-baseline-repeat-http.json`; task: `T-39d64a5ce251`.
+- Server software: PyTorch 2.11.0+cu128, Triton 3.6.0, Transformers 4.51.3, FastAPI 0.115.12, Uvicorn 0.34.3; pooled cache, prefill budget 256, chunk 32.
+
+| Repetition | Output tokens | Wall time (s) | Throughput (tokens/s) |
+| ---: | ---: | ---: | ---: |
+| 1 | 2032 | 34.600639 | 58.727240 |
+| 2 | 2032 | 34.576319 | 58.768546 |
+| 3 | 2032 | 34.589179 | 58.746696 |
+
+- Run the server and then the client in another shell, from `inference-server`:
+
+```sh
+python experiments/milestone8-baseline/benchmarks/pooled_reference_server.py --attention-backend triton --pool-blocks 640 --max-active 64 --max-output-tokens 32
+python benchmarks/serving_benchmark.py run --backend pooled-triton-baseline-repeat --url http://127.0.0.1:8000 --workload data/wikitext2-qwen-128.jsonl --gold artifacts/milestone6-hf-gold.json --requests 64 --max-tokens 32 --concurrency 8 --repeats 3 --warmups 4 --output artifacts/milestone8-baseline-repeat-http.json --server-versions 'PyTorch 2.11.0+cu128, Triton 3.6.0, Transformers 4.51.3, FastAPI 0.115.12, Uvicorn 0.34.3; pooled cache, prefill budget 256, chunk 32' --server-command 'python experiments/milestone8-baseline/benchmarks/pooled_reference_server.py --attention-backend triton --pool-blocks 640 --max-active 64 --max-output-tokens 32'
+```
+
+## Packed RoPE repeat
+
+- Hardware: NVIDIA L4; raw trace: `artifacts/milestone8-rope-verification-http.json`; task: `T-7d114c1f418d`.
+- Server software: PyTorch 2.11.0+cu128, Triton 3.6.0, Transformers 4.51.3, FastAPI 0.115.12, Uvicorn 0.34.3; pooled cache, prefill budget 256, chunk 32.
+
+| Repetition | Output tokens | Wall time (s) | Throughput (tokens/s) |
+| ---: | ---: | ---: | ---: |
+| 1 | 2032 | 14.918626 | 136.205572 |
+| 2 | 2032 | 14.920647 | 136.187127 |
+| 3 | 2032 | 14.910297 | 136.281656 |
+
+- Run the server and then the client in another shell, from `inference-server`:
+
+```sh
+python experiments/milestone8-rope/benchmarks/pooled_reference_server.py --attention-backend triton --pool-blocks 640 --max-active 64 --max-output-tokens 32
+python benchmarks/serving_benchmark.py run --backend packed-rope --url http://127.0.0.1:8000 --workload data/wikitext2-qwen-128.jsonl --gold artifacts/milestone6-hf-gold.json --requests 64 --max-tokens 32 --concurrency 8 --repeats 3 --warmups 4 --output artifacts/milestone8-rope-verification-http.json --server-versions 'PyTorch 2.11.0+cu128, Triton 3.6.0, Transformers 4.51.3, FastAPI 0.115.12, Uvicorn 0.34.3; pooled cache, prefill budget 256, chunk 32' --server-command 'python experiments/milestone8-rope/benchmarks/pooled_reference_server.py --attention-backend triton --pool-blocks 640 --max-active 64 --max-output-tokens 32'
+```
+
+# Milestone 8 integrated correctness
+
+- Hardware: NVIDIA L4, PyTorch 2.11.0+cu128, Triton 3.6.0, Transformers 4.51.3; Qwen/Qwen2.5-0.5B revision `060db6499f32faf8b98477b0a26969ef7d8b9987`; float32 with TF32 disabled.
+- Integrated packed Triton attention is compared with the pooled PyTorch path over full prefill, packed chunked prefill, decode, and fragmented block tables, using the same prompts as milestone 7.
+
+| Prompt index | Prompt tokens | Greedy steps | Maximum absolute logit error | Absolute tolerance | Exact greedy IDs | Fragmentation exercised | Live blocks after reset |
+| ---: | ---: | ---: | ---: | ---: | --- | --- | ---: |
+| 0 | 11 | 50 | 2.86102294922e-05 | 0.001 | True | True | 0 |
+| 1 | 12 | 50 | 2.71797180176e-05 | 0.001 | True | True | 0 |
+| 2 | 71 | 50 | 5.55515289307e-05 | 0.001 | True | True | 0 |
+
+- The separate constrained-pool test checks greedy output against independent full-prefix computation.
+
+| Backend | Requests | Prompt tokens each | Generated tokens each | Exact | Preemptions | Recomputation completions | Blocks after |
+| --- | ---: | ---: | ---: | --- | ---: | ---: | ---: |
+| torch | 2 | 15 | 4 | True | 1 | 1 | 0 |
+| triton | 2 | 15 | 4 | True | 1 | 1 | 0 |
+
+- Earlier isolated-candidate validation compared the modified model directly with the preserved original Triton model:
+
+| Prompts | Prompt token lengths | Greedy steps | Logit comparisons | Max absolute logit error | Tolerance | Exact greedy IDs | Fragmentation exercised | Live blocks after |
+| ---: | --- | ---: | ---: | ---: | ---: | --- | --- | ---: |
+| 3 | 11, 12, 71 | 50 | 156 | 0 | 0.001 | True | True | 0 |
+
+- Final integrated regression suite: `91 passed, 1 warning in 30.16s` from `python -m pytest tests -q` (the warning is Starlette’s deprecated AnyIO alias).
+- Captured tables: `C-1702e939ef3c`, `C-312e43d1afe5`, `C-a9e5ce1ff7f0`. The isolated candidate and integrated `model.py` were byte-identical at integration.
+
+Run from `inference-server`; use `--no-evidence` to avoid duplicate table rows:
+
+```sh
+python validate_triton_attention.py --steps 50 --no-evidence
+python validate_triton_preemption.py --no-evidence
+python -m pytest tests -q
+```

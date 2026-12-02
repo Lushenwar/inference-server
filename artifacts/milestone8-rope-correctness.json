@@ -1,0 +1,15 @@
+{
+  "prompts": 3,
+  "prompt_lengths": [
+    11,
+    12,
+    71
+  ],
+  "decode_steps": 50,
+  "logit_comparisons": 156,
+  "max_abs_logit_error": 0.0,
+  "tolerance": 0.001,
+  "greedy_exact": true,
+  "fragmented_tables": true,
+  "live_blocks_after_reset": 0
+}

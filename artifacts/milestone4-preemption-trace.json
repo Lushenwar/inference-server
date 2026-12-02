@@ -1,0 +1,211 @@
+[
+  {
+    "iteration": 0,
+    "kind": "queued",
+    "request_id": "older"
+  },
+  {
+    "iteration": 0,
+    "kind": "queued",
+    "request_id": "younger"
+  },
+  {
+    "iteration": 1,
+    "kind": "admitted",
+    "request_id": "older",
+    "resuming": false
+  },
+  {
+    "iteration": 1,
+    "kind": "admitted",
+    "request_id": "younger",
+    "resuming": false
+  },
+  {
+    "iteration": 1,
+    "kind": "batch",
+    "phase": "prefill",
+    "request_ids": [
+      "older",
+      "younger"
+    ],
+    "token_counts": [
+      15,
+      15
+    ]
+  },
+  {
+    "iteration": 1,
+    "kind": "prefill_chunk",
+    "request_id": "older",
+    "token_count": 15,
+    "cursor": 15
+  },
+  {
+    "iteration": 1,
+    "kind": "token",
+    "request_id": "older",
+    "token_id": 315,
+    "token_index": 0
+  },
+  {
+    "iteration": 1,
+    "kind": "prefill_chunk",
+    "request_id": "younger",
+    "token_count": 15,
+    "cursor": 15
+  },
+  {
+    "iteration": 1,
+    "kind": "token",
+    "request_id": "younger",
+    "token_id": 2750,
+    "token_index": 0
+  },
+  {
+    "iteration": 2,
+    "kind": "batch",
+    "phase": "decode",
+    "request_ids": [
+      "older",
+      "younger"
+    ],
+    "token_counts": [
+      1,
+      1
+    ]
+  },
+  {
+    "iteration": 2,
+    "kind": "token",
+    "request_id": "older",
+    "token_id": 279,
+    "token_index": 1
+  },
+  {
+    "iteration": 2,
+    "kind": "token",
+    "request_id": "younger",
+    "token_id": 304,
+    "token_index": 1
+  },
+  {
+    "iteration": 3,
+    "kind": "preempted",
+    "request_id": "younger",
+    "released_blocks": 1
+  },
+  {
+    "iteration": 3,
+    "kind": "batch",
+    "phase": "decode",
+    "request_ids": [
+      "older"
+    ],
+    "token_counts": [
+      1
+    ]
+  },
+  {
+    "iteration": 3,
+    "kind": "token",
+    "request_id": "older",
+    "token_id": 1614,
+    "token_index": 2
+  },
+  {
+    "iteration": 4,
+    "kind": "batch",
+    "phase": "decode",
+    "request_ids": [
+      "older"
+    ],
+    "token_counts": [
+      1
+    ]
+  },
+  {
+    "iteration": 4,
+    "kind": "token",
+    "request_id": "older",
+    "token_id": 11,
+    "token_index": 3
+  },
+  {
+    "iteration": 4,
+    "kind": "finished",
+    "request_id": "older",
+    "reason": "length"
+  },
+  {
+    "iteration": 4,
+    "kind": "admitted",
+    "request_id": "younger",
+    "resuming": true
+  },
+  {
+    "iteration": 4,
+    "kind": "batch",
+    "phase": "prefill",
+    "request_ids": [
+      "younger"
+    ],
+    "token_counts": [
+      16
+    ]
+  },
+  {
+    "iteration": 4,
+    "kind": "prefill_chunk",
+    "request_id": "younger",
+    "token_count": 16,
+    "cursor": 16
+  },
+  {
+    "iteration": 4,
+    "kind": "recomputed",
+    "request_id": "younger"
+  },
+  {
+    "iteration": 5,
+    "kind": "batch",
+    "phase": "decode",
+    "request_ids": [
+      "younger"
+    ],
+    "token_counts": [
+      1
+    ]
+  },
+  {
+    "iteration": 5,
+    "kind": "token",
+    "request_id": "younger",
+    "token_id": 4938,
+    "token_index": 2
+  },
+  {
+    "iteration": 6,
+    "kind": "batch",
+    "phase": "decode",
+    "request_ids": [
+      "younger"
+    ],
+    "token_counts": [
+      1
+    ]
+  },
+  {
+    "iteration": 6,
+    "kind": "token",
+    "request_id": "younger",
+    "token_id": 11,
+    "token_index": 3
+  },
+  {
+    "iteration": 6,
+    "kind": "finished",
+    "request_id": "younger",
+    "reason": "length"
+  }
+]
