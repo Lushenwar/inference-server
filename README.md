@@ -1,13 +1,17 @@
 # Learning inference serving: Qwen forward pass
 
-> **This is v1.** It's superseded by [batched-llm-inference](https://github.com/Lushenwar/batched-llm-inference), a rebuild designed around what v1's benchmarks showed:
->
-> - **Attention loops over sequences in Python.** Packed batches share the projections and MLP, but attention runs one sequence at a time, so throughput levels off around 40 tok/s on an L4 at 32 concurrent requests, while vLLM reaches 462. v2 runs one batched attention call, then a Triton kernel.
-> - **KV blocks are created when needed by default.** v2 creates one fixed pool at startup and never grows it.
-> - **Everything runs in fp32, benchmarks included.** v2 benchmarks in bf16 and keeps fp32 for correctness tests.
-> - **The baseline was serial HF `generate` under closed-loop load.** v2 compares against naive static batching under Poisson arrivals, and benchmarks v1 with the same client.
->
-> The numbers in `METRICS.md` measure v1 only.
+## Known limitations / what v2 changes
+
+This is v1. A v2 rebuild addresses what v1's benchmarks showed:
+
+<!-- v2 is public at [batched-llm-inference](https://github.com/Lushenwar/batched-llm-inference). -->
+
+- **Attention loops over sequences in Python.** Packed batches share the projections and MLP, but attention runs one sequence at a time, so throughput levels off around 40 tok/s on an L4 at 32 concurrent requests, while vLLM reaches 462. v2 runs one batched attention call, then a Triton kernel.
+- **KV blocks are created when needed by default.** v2 creates one fixed pool at startup and never grows it.
+- **Everything runs in fp32, benchmarks included.** v2 benchmarks in bf16 and keeps fp32 for correctness tests.
+- **The baseline was serial HF `generate` under closed-loop load.** v2 compares against naive static batching under Poisson arrivals, and benchmarks v1 with the same client.
+
+The numbers in `METRICS.md` measure v1 only.
 
 This project builds an inference server incrementally. The current implementation is an inference-only transformer with contiguous and paged KV caches, a continuous-batching scheduler, and a small OpenAI-compatible completions HTTP endpoint. Its reference implementation is `model.py`; `weights.py` reads safetensors directly. Hugging Face model classes appear only in independent reference verification and benchmark code, never in the handwritten model or loader. Hugging Face's tokenizer is used for the verification and benchmark inputs.
 
