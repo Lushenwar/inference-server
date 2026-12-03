@@ -1,6 +1,27 @@
 # Qwen inference server from scratch
 
+**Status: v1 complete, results below. v2 (bf16, batched attention, Poisson-arrival benchmarks) is in progress.**
+
 A from-scratch LLM inference server for Qwen2.5-0.5B: a hand-written PyTorch forward pass, contiguous and paged KV caches, a continuous-batching scheduler with preemption, a Triton paged-attention kernel, and an OpenAI-compatible streaming completions endpoint. No Hugging Face model classes are used in the model or loader; Hugging Face provides only the tokenizer and an independent correctness reference. Every benchmark checks generated token IDs against that reference before timing anything.
+
+## Results
+
+All runs: NVIDIA L4, fp32, greedy decoding. Full settings, raw traces and exact commands are in [METRICS.md](METRICS.md).
+
+**Correctness vs Hugging Face.** All 1,671,296 prompt logits match `transformers` within 1.9e-5 (tolerance 1e-3), and 50 of 50 greedy tokens match. The cached, paged, batched, preempted and Triton paths are each checked against a simpler reference path: logits within 1e-3 and identical greedy tokens.
+
+**Serving throughput** (output tokens/s; 64 WikiText-2 prompts of 128 tokens, up to 32 new tokens each, closed-loop clients at concurrency c):
+
+| Backend | c=1 | c=8 | c=32 | c=64 |
+| --- | ---: | ---: | ---: | ---: |
+| HF `generate`, serial (baseline) | 31.4 | 31.4 | 31.5 | 31.3 |
+| This server: lazy paged cache, PyTorch attention | 22.5 | 37.1 | 40.0 | 40.2 |
+| This server: fixed pool, PyTorch attention | 22.2 | 35.0 | 38.0 | 38.1 |
+| This server: fixed pool, Triton attention | 25.6 | 59.4 | 72.4 | 73.9 |
+| This server: Triton + packed RoPE | | 132.3 | | |
+| vLLM 0.10.2 (same model, fp32) | 32.0 | 256.1 | 461.8 | 383.6 |
+
+Packed RoPE computes rotary angles once per batch instead of once per sequence per layer. It was measured at c=8 only, against a same-day Triton baseline of 61.0 tok/s; a repeat gave 136.2 vs 58.7. At c=8, vLLM is still about 2× faster than packed RoPE. The main remaining gap is that attention loops over sequences in Python (see limitations).
 
 ## Architecture
 
@@ -25,25 +46,6 @@ scheduler.py ───────── continuous batching, chunked prefill,
 server_worker.py ───── single scheduler thread, bounded per-client queues
 server.py ──────────── FastAPI /v1/completions, SSE streaming, disconnect cancellation
 ```
-
-## Results
-
-All runs: NVIDIA L4, fp32, greedy decoding. Full settings, raw traces and exact commands are in [METRICS.md](METRICS.md).
-
-**Correctness vs Hugging Face.** All 1,671,296 prompt logits match `transformers` within 1.9e-5 (tolerance 1e-3), and 50 of 50 greedy tokens match. The cached, paged, batched, preempted and Triton paths are each checked against a simpler reference path: logits within 1e-3 and identical greedy tokens.
-
-**Serving throughput** (output tokens/s; 64 WikiText-2 prompts of 128 tokens, up to 32 new tokens each, closed-loop clients at concurrency c):
-
-| Backend | c=1 | c=8 | c=32 | c=64 |
-| --- | ---: | ---: | ---: | ---: |
-| HF `generate`, serial (baseline) | 31.4 | 31.4 | 31.5 | 31.3 |
-| This server: lazy paged cache, PyTorch attention | 22.5 | 37.1 | 40.0 | 40.2 |
-| This server: fixed pool, PyTorch attention | 22.2 | 35.0 | 38.0 | 38.1 |
-| This server: fixed pool, Triton attention | 25.6 | 59.4 | 72.4 | 73.9 |
-| This server: Triton + packed RoPE | | 132.3 | | |
-| vLLM 0.10.2 (same model, fp32) | 32.0 | 256.1 | 461.8 | 383.6 |
-
-Packed RoPE computes rotary angles once per batch instead of once per sequence per layer. It was measured at c=8 only, against a same-day Triton baseline of 61.0 tok/s; a repeat gave 136.2 vs 58.7. At c=8, vLLM is still about 2× faster than packed RoPE. The main remaining gap is that attention loops over sequences in Python (see limitations).
 
 ## Quickstart
 
