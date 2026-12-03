@@ -379,7 +379,7 @@ python benchmarks/capture_pooled_cache.py --output artifacts/milestone7-triton-c
 | 8 | prefill | 5459 | 39367.952 |
 
 - Workload SHA-256: `74c270dcbbbf54a7b7d8d273a7bd63b7f30a6c18333467a038e5e914a30a0ad5`; raw per-run and full operator records: `artifacts/milestone8-scheduler-profile.json`.
-- These measurements preceded the packed RoPE integration. To reproduce the original code, replace the script path below with `experiments/milestone8-baseline/benchmarks/profile_scheduler.py`, which imports the preserved baseline modules.
+- These measurements preceded the packed RoPE integration. They ran on the pre-packed-RoPE code preserved at commit `38a813b`; run the command below from a checkout of that commit with the script path `experiments/milestone8-baseline/benchmarks/profile_scheduler.py` and `--model-dir` pointing at your downloaded weights.
 - Fresh runs must use a new output path to avoid overwriting the recorded artifact.
 
 Run from `inference-server`:
@@ -393,7 +393,7 @@ python benchmarks/profile_scheduler.py --requests 8 --concurrency 1 8 --repeats 
 - Each row is a separately run L4, float32, pooled Triton service using the pinned Qwen checkpoint and the 64-prompt real WikiText workload from milestone 7; max 32 output tokens, greedy EOS, no prefix caching, concurrency 8, three repeats, four warmups, and one service at a time.
 - Each request was checked against the independent gold token IDs and finish reason. Median output throughput is repetition-level token count divided by first-submission-to-last-completion time. Client-observed p99 values use nearest-rank pooling; inter-token latency is not reported if token events coalesce.
 - Pool bytes are preallocated KV tensor storage, not peak device or process memory. Trace files include the exact software versions, settings, request outcomes and individual arrival times.
-- The original baseline was recorded before integration changed root `model.py`; reproduce its server with `python experiments/milestone8-baseline/benchmarks/pooled_reference_server.py` and the same flags. The commands below record what actually ran at measurement time.
+- Source for these runs: the packed-RoPE rows ran on the code that has been at the repository root since commit `5ac0170`. The baseline rows ran on that code with the earlier, pre-packed-RoPE `model.py`, which was kept in `experiments/milestone8-baseline/` at commit `38a813b` and removed later. To rerun the baseline, check out that commit (`git worktree add ../m8-baseline 38a813b`), start the server there, and pass `--model-dir` pointing at your downloaded weights because `models/` is not in git.
 
 | Approach | Output tokens | Throughput (tokens/s) | TTFT p99 (ms) | ITL p99 (ms) | Pool bytes | Correct |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
@@ -418,7 +418,9 @@ python benchmarks/profile_scheduler.py --requests 8 --concurrency 1 8 --repeats 
 - Run the server and then the client in another shell, from `inference-server`:
 
 ```sh
-python benchmarks/pooled_reference_server.py --attention-backend triton --pool-blocks 640 --max-active 64 --max-output-tokens 32
+# Server, from a checkout of 38a813b:
+python experiments/milestone8-baseline/benchmarks/pooled_reference_server.py --model-dir <path-to>/models/Qwen2.5-0.5B --attention-backend triton --pool-blocks 640 --max-active 64 --max-output-tokens 32
+# Client, from this checkout:
 python benchmarks/serving_benchmark.py run --backend pooled-triton-baseline --url http://127.0.0.1:8000 --workload data/wikitext2-qwen-128.jsonl --gold artifacts/milestone6-hf-gold.json --requests 64 --max-tokens 32 --concurrency 8 --repeats 3 --warmups 4 --output artifacts/milestone8-http-baseline.json --server-versions 'PyTorch 2.11.0+cu128, Triton 3.6.0, Transformers 4.51.3, FastAPI 0.115.12, Uvicorn 0.34.3; pooled cache, prefill budget 256, chunk 32' --server-command 'python benchmarks/pooled_reference_server.py --attention-backend triton --pool-blocks 640 --max-active 64 --max-output-tokens 32'
 ```
 
@@ -436,8 +438,8 @@ python benchmarks/serving_benchmark.py run --backend pooled-triton-baseline --ur
 - Run the server and then the client in another shell, from `inference-server`:
 
 ```sh
-python experiments/milestone8-rope/benchmarks/pooled_reference_server.py --attention-backend triton --pool-blocks 640 --max-active 64 --max-output-tokens 32 --port 8000
-python benchmarks/serving_benchmark.py run --backend packed-rope --url http://127.0.0.1:8000 --workload data/wikitext2-qwen-128.jsonl --gold artifacts/milestone6-hf-gold.json --requests 64 --max-tokens 32 --concurrency 8 --repeats 3 --warmups 4 --output artifacts/milestone8-rope-http.json --server-versions 'PyTorch 2.11.0+cu128, Triton 3.6.0, Transformers 4.51.3, FastAPI 0.115.12, Uvicorn 0.34.3; pooled cache, prefill budget 256, chunk 32' --server-command 'python experiments/milestone8-rope/benchmarks/pooled_reference_server.py --attention-backend triton --pool-blocks 640 --max-active 64 --max-output-tokens 32 --port 8000'
+python benchmarks/pooled_reference_server.py --attention-backend triton --pool-blocks 640 --max-active 64 --max-output-tokens 32 --port 8000
+python benchmarks/serving_benchmark.py run --backend packed-rope --url http://127.0.0.1:8000 --workload data/wikitext2-qwen-128.jsonl --gold artifacts/milestone6-hf-gold.json --requests 64 --max-tokens 32 --concurrency 8 --repeats 3 --warmups 4 --output artifacts/milestone8-rope-http.json --server-versions 'PyTorch 2.11.0+cu128, Triton 3.6.0, Transformers 4.51.3, FastAPI 0.115.12, Uvicorn 0.34.3; pooled cache, prefill budget 256, chunk 32' --server-command 'python benchmarks/pooled_reference_server.py --attention-backend triton --pool-blocks 640 --max-active 64 --max-output-tokens 32 --port 8000'
 ```
 
 ## Baseline repeat
@@ -454,7 +456,9 @@ python benchmarks/serving_benchmark.py run --backend packed-rope --url http://12
 - Run the server and then the client in another shell, from `inference-server`:
 
 ```sh
-python experiments/milestone8-baseline/benchmarks/pooled_reference_server.py --attention-backend triton --pool-blocks 640 --max-active 64 --max-output-tokens 32
+# Server, from a checkout of 38a813b:
+python experiments/milestone8-baseline/benchmarks/pooled_reference_server.py --model-dir <path-to>/models/Qwen2.5-0.5B --attention-backend triton --pool-blocks 640 --max-active 64 --max-output-tokens 32
+# Client, from this checkout:
 python benchmarks/serving_benchmark.py run --backend pooled-triton-baseline-repeat --url http://127.0.0.1:8000 --workload data/wikitext2-qwen-128.jsonl --gold artifacts/milestone6-hf-gold.json --requests 64 --max-tokens 32 --concurrency 8 --repeats 3 --warmups 4 --output artifacts/milestone8-baseline-repeat-http.json --server-versions 'PyTorch 2.11.0+cu128, Triton 3.6.0, Transformers 4.51.3, FastAPI 0.115.12, Uvicorn 0.34.3; pooled cache, prefill budget 256, chunk 32' --server-command 'python experiments/milestone8-baseline/benchmarks/pooled_reference_server.py --attention-backend triton --pool-blocks 640 --max-active 64 --max-output-tokens 32'
 ```
 
@@ -472,8 +476,8 @@ python benchmarks/serving_benchmark.py run --backend pooled-triton-baseline-repe
 - Run the server and then the client in another shell, from `inference-server`:
 
 ```sh
-python experiments/milestone8-rope/benchmarks/pooled_reference_server.py --attention-backend triton --pool-blocks 640 --max-active 64 --max-output-tokens 32
-python benchmarks/serving_benchmark.py run --backend packed-rope --url http://127.0.0.1:8000 --workload data/wikitext2-qwen-128.jsonl --gold artifacts/milestone6-hf-gold.json --requests 64 --max-tokens 32 --concurrency 8 --repeats 3 --warmups 4 --output artifacts/milestone8-rope-verification-http.json --server-versions 'PyTorch 2.11.0+cu128, Triton 3.6.0, Transformers 4.51.3, FastAPI 0.115.12, Uvicorn 0.34.3; pooled cache, prefill budget 256, chunk 32' --server-command 'python experiments/milestone8-rope/benchmarks/pooled_reference_server.py --attention-backend triton --pool-blocks 640 --max-active 64 --max-output-tokens 32'
+python benchmarks/pooled_reference_server.py --attention-backend triton --pool-blocks 640 --max-active 64 --max-output-tokens 32
+python benchmarks/serving_benchmark.py run --backend packed-rope --url http://127.0.0.1:8000 --workload data/wikitext2-qwen-128.jsonl --gold artifacts/milestone6-hf-gold.json --requests 64 --max-tokens 32 --concurrency 8 --repeats 3 --warmups 4 --output artifacts/milestone8-rope-verification-http.json --server-versions 'PyTorch 2.11.0+cu128, Triton 3.6.0, Transformers 4.51.3, FastAPI 0.115.12, Uvicorn 0.34.3; pooled cache, prefill budget 256, chunk 32' --server-command 'python benchmarks/pooled_reference_server.py --attention-backend triton --pool-blocks 640 --max-active 64 --max-output-tokens 32'
 ```
 
 # Milestone 8 integrated correctness
