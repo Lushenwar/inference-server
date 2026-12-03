@@ -1,6 +1,6 @@
 """Validate pooled Triton attention against pooled PyTorch on real Qwen inputs.
 
-Run from inference-server: python validate_triton_attention.py --steps 50
+Run from the repository root: python validate_triton_attention.py --steps 50
 """
 import argparse
 import asyncio

@@ -122,7 +122,7 @@ def update_metrics(correctness, performance, metadata, recorded_at=None):
     lines += ["", "- Uncached decode recomputes the whole prefix each step, so its cost grows with prompt length; "
               "cached decode stays roughly flat. With a short prompt on a 0.5B fp32 model, each step is bound by "
               "Python and kernel-launch overhead rather than arithmetic, so the two paths can measure about the same.",
-              "", "Run from `inference-server` after installing dependencies and downloading the model:",
+              "", "Run from the repository root after installing dependencies and downloading the model:",
               "", "```sh", metadata["command"], "```", ""]
     section = "\n".join(lines)
     path = Path("METRICS.md")

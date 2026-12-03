@@ -6,11 +6,11 @@ The workload is drawn from `Salesforce/wikitext`, configuration `wikitext-2-raw-
 
 ## Reproduce
 
-From the workspace root, install the project's requirements and `pyarrow` (tested with `pyarrow==26.0.1`, `transformers==4.51.3`, and `huggingface-hub==0.36.2`). Run the model downloader from the project directory if the pinned tokenizer files are missing: `(cd inference-server && python download_model.py)`. Then run:
+From the repository root, install the project's requirements and `pyarrow` (tested with `pyarrow==26.0.1`, `transformers==4.51.3`, and `huggingface-hub==0.36.2`). Run `python download_model.py` if the pinned tokenizer files are missing. Then run:
 
 ```sh
-python inference-server/benchmarks/prepare_workload.py
-python -m pytest -q inference-server/tests/test_workload.py
+python benchmarks/prepare_workload.py
+python -m pytest -q tests/test_workload.py
 ```
 
 If the parquet is missing, the preparation script downloads the exact URL above and rejects an unexpected source checksum. It checks the tokenizer JSON and configuration hashes against the Qwen/Qwen2.5-0.5B snapshot revision `060db6499f32faf8b98477b0a26969ef7d8b9987`. Using `--output <path>` writes elsewhere.

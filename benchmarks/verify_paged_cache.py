@@ -111,7 +111,7 @@ def update_metrics(correctness, memory, metadata):
         lines.append(f"| {row['capacity_tokens']} | {row['phase']} | {row['tokens']} | {row['live_blocks']} | "
                      f"{row['cache_tensor_bytes']} | {row['cuda_allocated_delta_bytes']} | "
                      f"{row['cuda_peak_allocated_delta_bytes']} | {row['cuda_reserved_bytes']} |")
-    lines += ["", "Run from `inference-server` after installing dependencies and downloading the model:",
+    lines += ["", "Run from the repository root after installing dependencies and downloading the model:",
               "", "```sh", metadata["command"], "```", ""]
     section = "\n".join(lines)
     path = Path("METRICS.md")

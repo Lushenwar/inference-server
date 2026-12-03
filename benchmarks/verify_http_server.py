@@ -226,7 +226,7 @@ def update_metrics(rows, metadata, baselines):
                      f"{r['sse_done_count']} | {r['early_stream_passed']} of {r['early_stream_checks']} | "
                      f"{r['cancellations_verified']} of {r['disconnects']} | {r['max_batch_sequences']} | "
                      f"{r['live_requests_after']} | {r['live_blocks_after']} |")
-    lines += ["", "Run from `inference-server` after installing dependencies and downloading the model:",
+    lines += ["", "Run from the repository root after installing dependencies and downloading the model:",
               "", "```sh", metadata['command'], "```", ""]
     section = '\n'.join(lines)
     path = Path('METRICS.md')

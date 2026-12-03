@@ -179,8 +179,8 @@ def update_metrics(rows, metadata, trace_paths):
         lines.append(f"- {row['scenario']} settings: pool {row['pool_blocks']} blocks; max active {row['max_active']}; "
                      f"prefill token budget {row['prefill_token_budget']}; chunk size {row['prefill_chunk_size']}.")
     if trace_paths:
-        lines += ["", f"- Event traces: `{trace_paths[0]}` and `{trace_paths[1]}` (paths relative to `inference-server`)."]
-    lines += ["", "Run from `inference-server` after installing dependencies and downloading the model:",
+        lines += ["", f"- Event traces: `{trace_paths[0]}` and `{trace_paths[1]}` (paths relative to the repository root)."]
+    lines += ["", "Run from the repository root after installing dependencies and downloading the model:",
               "", "```sh", metadata['command'], "```", ""]
     section = "\n".join(lines)
     path = Path("METRICS.md")

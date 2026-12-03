@@ -215,7 +215,7 @@ def update_metrics(rows, metadata, artifacts):
               f"- Measured server command: `{metadata['server_command']}`."]
     for resume_command in metadata.get('resume_commands', []):
         lines.append(f"- Resume command: `{resume_command}`.")
-    lines += ['', 'Run from `inference-server`:', '', '```sh', metadata['command'], '```', '']
+    lines += ['', 'Run from the repository root:', '', '```sh', metadata['command'], '```', '']
     section = '\n'.join(lines)
     path = Path('METRICS.md')
     previous = path.read_text(encoding='utf-8') if path.exists() else ''

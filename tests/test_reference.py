@@ -94,7 +94,7 @@ def write_metrics(result, command):
 - Maximum absolute logit difference: {result['max_abs_logit_error']:.10g} (required: < {result['logit_tolerance']})
 - Greedy token IDs matched: {result['greedy_tokens_checked']} of {result['greedy_tokens_checked']}; exact match: {result['greedy_tokens_match']}.
 
-Run from `inference-server` after installing the dependencies and downloading the pinned model:
+Run from the repository root after installing the dependencies and downloading the pinned model:
 
 ```sh
 {command}

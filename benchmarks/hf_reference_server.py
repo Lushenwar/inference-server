@@ -1,6 +1,6 @@
 """Serial Hugging Face greedy reference server for serving benchmarks.
 
-Run from inference-server: python benchmarks/hf_reference_server.py --device cuda
+Run from the repository root: python benchmarks/hf_reference_server.py --device cuda
 Only the token-ID-returning subset of the completions API is supported.
 """
 import argparse

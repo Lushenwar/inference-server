@@ -1,6 +1,6 @@
 """Profile a real-token scheduler workload separately from HTTP serving.
 
-Run from inference-server. Per-step synchronized stage times are diagnostics,
+Run from the repository root. Per-step synchronized stage times are diagnostics,
 not the uninstrumented throughput baseline or an HTTP latency measurement.
 """
 import argparse
