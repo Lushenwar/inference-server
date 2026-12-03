@@ -42,6 +42,9 @@ python tests/test_reference.py --device cuda --steps 50 --write-metrics --record
 | uncached | 30.720828 | 4.166554 |
 | cached | 30.384875 | 4.212622 |
 
+- Why cached is not faster here: Qwen2.5-0.5B in fp32 with an 11-token prompt is bound by Python and kernel-launch overhead, not arithmetic. Recomputing an 11-to-139-token prefix costs about the same as reading it from the cache, so the two paths tie. The cache's advantage should appear as the prompt grows, since uncached decode recomputes the whole prefix every step. The benchmark now takes `--prompt-lengths` to measure that.
+- TODO: rerun on the L4 with `--prompt-lengths 11 256 1024` and replace this table.
+
 Run from `inference-server` after installing dependencies and downloading the model:
 
 ```sh

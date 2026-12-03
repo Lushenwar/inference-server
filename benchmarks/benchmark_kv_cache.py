@@ -1,4 +1,8 @@
-"""Validate the KV cache, then compare cached and uncached decode throughput."""
+"""Validate the KV cache, then compare cached and uncached decode throughput.
+
+Pass --prompt-lengths to measure several context lengths; longer prompts are the
+benchmark prompt's tokens repeated and truncated to the requested length.
+"""
 import argparse
 import asyncio
 import json
@@ -73,6 +77,12 @@ def benchmark(model, prompt_ids, device, steps, warmups, repeats):
             for name, times in elapsed.items()}
 
 
+def make_prompt(base_ids, length):
+    """Repeat the benchmark prompt's token IDs and truncate to exactly `length` tokens."""
+    repeats = -(-length // base_ids.shape[1])
+    return base_ids.repeat(1, repeats)[:, :length]
+
+
 def update_metrics(correctness, performance, metadata, recorded_at=None):
     run_time = recorded_at or datetime.now(timezone.utc).isoformat()
     lines = ["# Milestone 2 cache correctness and decode throughput", "",
@@ -94,19 +104,25 @@ def update_metrics(correctness, performance, metadata, recorded_at=None):
                      f"{row['greedy_tokens_checked']} of {row['greedy_tokens_checked']} |")
     lines += ["", f"- Absolute logit tolerance: less than {correctness[0]['logit_tolerance']}.",
               f"- Benchmark prompt: {metadata['prompt']}",
-              f"- Prompt tokens: {metadata['prompt_tokens']}; cache capacity: {metadata['cache_capacity']} tokens.",
+              f"- Prompt lengths (tokens): {', '.join(str(row['prompt_tokens']) for row in performance)}; "
+              "prompts longer than the benchmark prompt repeat its tokens. Cache capacity is prompt length "
+              "plus decode calls.",
               f"- Decode calls timed per run: {metadata['decode_steps']}; warm-up pairs: {metadata['warmups']}; "
               f"measured pairs: {metadata['repeats']}.",
               "- Prefill, the first predicted token, cache allocation/reset, and output comparison are outside "
               "the timer; each timed call predicts one subsequent token. Both paths use last-position logits. "
               "GPU synchronization brackets each timed run, and run order alternates.", "",
-              "| Method | Median decode throughput (tokens/s) | Median timed duration (s) |",
-              "| --- | ---: | ---: |"]
-    for method in ("uncached", "cached"):
-        value = performance[method]
-        lines.append(f"| {method} | {value['median_decode_tokens_per_second']:.6f} | "
-                     f"{value['median_elapsed_seconds']:.6f} |")
-    lines += ["", "Run from `inference-server` after installing dependencies and downloading the model:",
+              "| Prompt tokens | Method | Median decode throughput (tokens/s) | Median timed duration (s) |",
+              "| ---: | --- | ---: | ---: |"]
+    for row in performance:
+        for method in ("uncached", "cached"):
+            value = row[method]
+            lines.append(f"| {row['prompt_tokens']} | {method} | {value['median_decode_tokens_per_second']:.6f} | "
+                         f"{value['median_elapsed_seconds']:.6f} |")
+    lines += ["", "- Uncached decode recomputes the whole prefix each step, so its cost grows with prompt length; "
+              "cached decode stays roughly flat. With a short prompt on a 0.5B fp32 model, each step is bound by "
+              "Python and kernel-launch overhead rather than arithmetic, so the two paths can measure about the same.",
+              "", "Run from `inference-server` after installing dependencies and downloading the model:",
               "", "```sh", metadata["command"], "```", ""]
     section = "\n".join(lines)
     path = Path("METRICS.md")
@@ -130,11 +146,11 @@ async def record_evidence(correctness, performance, metadata):
     await correct_table.flush()
     print("Correctness evidence:", correct_receipt)
     perf_table = qualia.table("qwen-milestone-2-performance", title="Decode throughput with and without KV cache")
-    perf_rows = [dict(values, approach=name, prompt=metadata["prompt"], prompt_tokens=metadata["prompt_tokens"],
+    perf_rows = [dict(row[name], approach=name, prompt=metadata["prompt"], prompt_tokens=row["prompt_tokens"],
                       decode_steps=metadata["decode_steps"], repeats=metadata["repeats"],
                       warmup_runs=metadata["warmups"], hardware=metadata["hardware"], dtype="float32",
                       model=MODEL_ID, revision=REVISION, command=metadata["command"])
-                 for name, values in performance.items()]
+                 for row in performance for name in ("uncached", "cached")]
     perf_receipt = await perf_table.write(perf_rows)
     await perf_table.flush()
     print("Performance evidence:", perf_receipt)
@@ -147,11 +163,15 @@ def main():
     parser.add_argument("--decode-steps", type=int, default=128)
     parser.add_argument("--warmups", type=int, default=2)
     parser.add_argument("--repeats", type=int, default=5)
+    parser.add_argument("--prompt-lengths", type=int, nargs="+",
+                        help="Prompt lengths in tokens to benchmark (default: the benchmark prompt's own length)")
     parser.add_argument("--write-metrics", action="store_true")
     parser.add_argument("--record-evidence", action="store_true")
     args = parser.parse_args()
     if args.correctness_steps < 1 or args.decode_steps < 1 or args.warmups < 0 or args.repeats < 1:
         parser.error("step counts and repeats must be positive; warmups cannot be negative")
+    if args.prompt_lengths and min(args.prompt_lengths) < 1:
+        parser.error("--prompt-lengths must be positive")
     if args.device == "cuda" and not torch.cuda.is_available():
         raise RuntimeError("CUDA was requested but is unavailable")
     torch.backends.cuda.matmul.allow_tf32 = False
@@ -160,13 +180,16 @@ def main():
     model = load_model(MODEL_DIR, device=args.device)
     tokenizer = AutoTokenizer.from_pretrained(MODEL_DIR, local_files_only=True)
     correctness = validate_cache(model, tokenizer, args.device, args.correctness_steps)
-    prompt_ids = tokenizer(PROMPTS[0], return_tensors="pt", add_special_tokens=True).input_ids.to(args.device)
-    performance = benchmark(model, prompt_ids, args.device, args.decode_steps, args.warmups, args.repeats)
+    base_ids = tokenizer(PROMPTS[0], return_tensors="pt", add_special_tokens=True).input_ids.to(args.device)
+    performance = []
+    for length in args.prompt_lengths or [base_ids.shape[1]]:
+        prompt_ids = make_prompt(base_ids, length)
+        result = benchmark(model, prompt_ids, args.device, args.decode_steps, args.warmups, args.repeats)
+        performance.append({"prompt_tokens": length, **result})
     metadata = {"device": args.device,
                 "hardware": torch.cuda.get_device_name(0) if args.device == "cuda" else platform.processor() or platform.machine(),
                 "correctness_steps": args.correctness_steps, "decode_steps": args.decode_steps,
                 "warmups": args.warmups, "repeats": args.repeats, "prompt": PROMPTS[0],
-                "prompt_tokens": prompt_ids.shape[1], "cache_capacity": prompt_ids.shape[1] + args.decode_steps,
                 "command": shlex.join(["python", *sys.argv])}
     if args.write_metrics:
         update_metrics(correctness, performance, metadata)
