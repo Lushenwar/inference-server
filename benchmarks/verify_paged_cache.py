@@ -151,7 +151,7 @@ def main():
     parser.add_argument("--small-capacity", type=int, default=64)
     parser.add_argument("--large-capacity", type=int, default=512)
     parser.add_argument("--write-metrics", action="store_true")
-    parser.add_argument("--record-evidence", action="store_true")
+    parser.add_argument("--record-evidence", action="store_true", help="Optional: also save results to a Qualia results store (requires the qualia package)")
     args = parser.parse_args()
     if args.steps < 1 or args.small_capacity == args.large_capacity:
         parser.error("steps must be positive and capacities must differ")

@@ -12,7 +12,7 @@ from weights import load_model
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--no-evidence', action='store_true', help='Run without recording correctness rows')
+    parser.add_argument('--record-evidence', action='store_true', help='Optional: also save results to a Qualia results store (requires the qualia package)')
     parser.add_argument('--evidence-table', default='qwen-triton-preemption-v1')
     args = parser.parse_args()
     torch.backends.cuda.matmul.allow_tf32 = False
@@ -61,7 +61,7 @@ def main():
         table = qualia.table(args.evidence_table, title='Pooled attention preemption correctness')
         receipt = await table.write(rows, row_ids=[row['backend'] for row in rows])
         print('Evidence receipt:', receipt, flush=True)
-    if not args.no_evidence:
+    if args.record_evidence:
         asyncio.run(record())
 
 

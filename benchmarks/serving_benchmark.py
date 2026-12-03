@@ -341,7 +341,7 @@ def main():
     run.add_argument('--repeats', type=int, default=3)
     run.add_argument('--warmups', type=int, default=4)
     run.add_argument('--server-versions', required=True)
-    run.add_argument('--table-id')
+    run.add_argument('--table-id', help='Optional: also save summary rows to this Qualia table (requires the qualia package)')
     run.add_argument('--resume', action='store_true')
     run.add_argument('--write-metrics', action='store_true')
     args = parser.parse_args()

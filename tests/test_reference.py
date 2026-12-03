@@ -120,7 +120,7 @@ def main():
     parser.add_argument("--device", choices=["cpu", "cuda"], default="cuda")
     parser.add_argument("--steps", type=int, default=50)
     parser.add_argument("--write-metrics", action="store_true")
-    parser.add_argument("--record-evidence", action="store_true")
+    parser.add_argument("--record-evidence", action="store_true", help="Optional: also save results to a Qualia results store (requires the qualia package)")
     args = parser.parse_args()
     if args.steps < 1:
         parser.error("--steps must be positive")

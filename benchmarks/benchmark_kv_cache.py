@@ -166,7 +166,7 @@ def main():
     parser.add_argument("--prompt-lengths", type=int, nargs="+",
                         help="Prompt lengths in tokens to benchmark (default: the benchmark prompt's own length)")
     parser.add_argument("--write-metrics", action="store_true")
-    parser.add_argument("--record-evidence", action="store_true")
+    parser.add_argument("--record-evidence", action="store_true", help="Optional: also save results to a Qualia results store (requires the qualia package)")
     args = parser.parse_args()
     if args.correctness_steps < 1 or args.decode_steps < 1 or args.warmups < 0 or args.repeats < 1:
         parser.error("step counts and repeats must be positive; warmups cannot be negative")

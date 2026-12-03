@@ -18,7 +18,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--model-dir', default='models/Qwen2.5-0.5B')
     parser.add_argument('--steps', type=int, default=50)
-    parser.add_argument('--no-evidence', action='store_true', help='Run without recording correctness rows')
+    parser.add_argument('--record-evidence', action='store_true', help='Optional: also save results to a Qualia results store (requires the qualia package)')
     parser.add_argument('--evidence-table', default='qwen-triton-correctness-v1')
     args = parser.parse_args()
     if args.steps < 1:
@@ -104,7 +104,7 @@ def main():
         table = qualia.table(args.evidence_table, title='Pooled Triton attention correctness')
         receipt = await table.write(rows, row_ids=[f'prompt-{i}' for i in range(len(rows))])
         print('Evidence receipt:', receipt, flush=True)
-    if not args.no_evidence:
+    if args.record_evidence:
         asyncio.run(record())
 
 

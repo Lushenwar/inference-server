@@ -215,7 +215,7 @@ def main():
     parser.add_argument("--prefill-chunk", type=int, default=16)
     parser.add_argument("--max-iterations", type=int, default=400)
     parser.add_argument("--write-metrics", action="store_true")
-    parser.add_argument("--record-evidence", action="store_true")
+    parser.add_argument("--record-evidence", action="store_true", help="Optional: also save results to a Qualia results store (requires the qualia package)")
     parser.add_argument("--write-trace", action="store_true")
     args = parser.parse_args()
     if args.requests < 4 or args.max_active < args.requests or args.max_iterations < 1:

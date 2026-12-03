@@ -19,7 +19,7 @@ def main():
                     f"{row['reserved_bytes']} | {row['live_blocks']} |")
         if section.count(expected) != 1:
             raise AssertionError(f"Missing or duplicated row: {row['implementation']} c{row['concurrency']}")
-    print(f"Verified {len(artifact['rows'])} reported rows against {artifact['table_id']}")
+    print(f"Verified {len(artifact['rows'])} reported rows against artifacts/milestone7-comparison.json")
 
 
 if __name__ == '__main__':

@@ -15,7 +15,6 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-import qualia
 import torch
 from torch.profiler import ProfilerActivity, profile, record_function
 from tqdm import tqdm
@@ -111,6 +110,7 @@ def run_batch(model, examples, gold, eos, concurrency, synchronize_steps=False, 
 
 
 async def record_rows(table_name, title, rows, row_ids):
+    import qualia
     table = qualia.table(table_name, title=title)
     receipt = await table.write(rows, row_ids=row_ids)
     await table.flush()
@@ -127,7 +127,7 @@ def main():
     parser.add_argument('--concurrency', type=int, nargs='+', default=[1, 8])
     parser.add_argument('--repeats', type=int, default=3)
     parser.add_argument('--output', required=True)
-    parser.add_argument('--record-evidence', action='store_true')
+    parser.add_argument('--record-evidence', action='store_true', help="Optional: also save results to a Qualia results store (requires the qualia package)")
     args = parser.parse_args()
     path = Path(args.output)
     if path.exists():

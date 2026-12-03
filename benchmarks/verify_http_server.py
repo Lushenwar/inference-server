@@ -257,7 +257,7 @@ def main():
     parser.add_argument('--max-tokens', type=int, default=4)
     parser.add_argument('--smoke', action='store_true')
     parser.add_argument('--write-metrics', action='store_true')
-    parser.add_argument('--record-evidence', action='store_true')
+    parser.add_argument('--record-evidence', action='store_true', help="Optional: also save results to a Qualia results store (requires the qualia package)")
     args = parser.parse_args()
     if args.threads < 1 or args.max_tokens < (2 if args.smoke else 3):
         parser.error('threads must be positive; max-tokens must be at least 2 for smoke and 3 for the full test')

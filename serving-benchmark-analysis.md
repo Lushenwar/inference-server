@@ -1,18 +1,14 @@
----
-qualia: writeup
----
-
 # Qwen serving benchmark
 
 ## Question and scope
 
-This comparison measures closed-loop serving of Qwen/Qwen2.5-0.5B at several levels of client concurrency on NVIDIA L4, using float32 arithmetic and the pinned checkpoint revision `060db6499f32faf8b98477b0a26969ef7d8b9987`. [[claim:C-e16323864ce6]]
-The fixed real-text workload uses prompts of 128 tokens and requests up to 32 generated tokens, with greedy decoding and EOS enabled. [[claim:C-e16323864ce6]]
-The source, selection method and licensing caveat are documented in [[file:inference-server/data/wikitext2-workload.md]].
+This comparison measures closed-loop serving of Qwen/Qwen2.5-0.5B at several levels of client concurrency on NVIDIA L4, using float32 arithmetic and the pinned checkpoint revision `060db6499f32faf8b98477b0a26969ef7d8b9987`.
+The fixed real-text workload uses prompts of 128 tokens and requests up to 32 generated tokens, with greedy decoding and EOS enabled.
+The source, selection method and licensing caveat are documented in `data/wikitext2-workload.md`.
 
 ## Measurement
 
-Each backend runs alone on the GPU. The Hugging Face reference is a serial `generate()` service with eager attention; the hand-written server uses continuous batching and gathered paged attention. [[claim:C-db165e3ec8d9]] The vLLM process, when available, is an independently installed service. Token-ID checks against the independent reference precede the measured requests.
+Each backend runs alone on the GPU. The Hugging Face reference is a serial `generate()` service with eager attention; the hand-written server uses continuous batching and gathered paged attention. The vLLM process, when available, is an independently installed service. Token-ID checks against the independent reference precede the measured requests.
 Throughput is the median across repeated runs of generated tokens divided by the elapsed interval from first submission to last completion. Time to first token (TTFT) runs from client submission to the first token event. Inter-token latency (ITL) uses intervals within each request. Percentiles use the nearest-rank definition; sample counts and grouped token chunks are shown because individual arrival times cannot be recovered from a grouped chunk.
 
 ## Results
@@ -32,14 +28,14 @@ Throughput is the median across repeated runs of generated tokens divided by the
 | Hugging Face generate (serial) | 64 | 192 / 192 | 6096 | 31.306046 | 31700.505744 | 63871.276240 | 31.470415 | 35.464705 | 192 | 5904 | 0 |
 | vLLM | 64 | 192 / 192 | 6096 | 383.644076 | 1509.535087 | 4329.174717 | 103.943167 | 198.302154 | 192 | 5904 | 0 |
 
-Table: Client-observed serving metrics for the fixed workload. [live] [[claim:C-e16323864ce6]]
+Table: Client-observed serving metrics for the fixed workload. [live]
 
-Among the measured backends at concurrency 1, vLLM had the highest recorded median throughput. [[claim:C-e16323864ce6]]
-Among the measured backends at concurrency 8, vLLM had the highest recorded median throughput. [[claim:C-e16323864ce6]]
-Among the measured backends at concurrency 32, vLLM had the highest recorded median throughput. [[claim:C-e16323864ce6]]
-Among the measured backends at concurrency 64, vLLM had the highest recorded median throughput. [[claim:C-e16323864ce6]]
+Among the measured backends at concurrency 1, vLLM had the highest recorded median throughput.
+Among the measured backends at concurrency 8, vLLM had the highest recorded median throughput.
+Among the measured backends at concurrency 32, vLLM had the highest recorded median throughput.
+Among the measured backends at concurrency 64, vLLM had the highest recorded median throughput.
 
 ## Interpretation and limits
 
 This is a finite closed-loop workload; it does not establish steady-state production capacity. The serial Hugging Face service and the continuously batched services have different scheduling policies, so their differences combine scheduling and model-execution effects. For a grouped token chunk the report leaves ITL percentiles unreported rather than assigning individual token times.
-Exact configuration, counts, per-run traces and reproduction commands are in [[file:inference-server/METRICS.md]].
+Exact configuration, counts, per-run traces and reproduction commands are in `METRICS.md`.

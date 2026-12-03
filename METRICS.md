@@ -14,7 +14,7 @@
 Run from `inference-server` after installing the dependencies and downloading the pinned model:
 
 ```sh
-python tests/test_reference.py --device cuda --steps 50 --write-metrics --record-evidence
+python tests/test_reference.py --device cuda --steps 50 --write-metrics
 ```
 
 # Milestone 2 cache correctness and decode throughput
@@ -48,7 +48,7 @@ python tests/test_reference.py --device cuda --steps 50 --write-metrics --record
 Run from `inference-server` after installing dependencies and downloading the model:
 
 ```sh
-python benchmarks/benchmark_kv_cache.py --device cuda --correctness-steps 50 --decode-steps 128 --warmups 2 --repeats 5 --write-metrics --record-evidence
+python benchmarks/benchmark_kv_cache.py --device cuda --correctness-steps 50 --decode-steps 128 --warmups 2 --repeats 5 --write-metrics
 ```
 
 # Milestone 3 paged cache correctness and memory
@@ -100,7 +100,7 @@ python benchmarks/benchmark_kv_cache.py --device cuda --correctness-steps 50 --d
 Run from `inference-server` after installing dependencies and downloading the model:
 
 ```sh
-python benchmarks/verify_paged_cache.py --device cuda --steps 50 --small-capacity 64 --large-capacity 512 --write-metrics --record-evidence
+python benchmarks/verify_paged_cache.py --device cuda --steps 50 --small-capacity 64 --large-capacity 512 --write-metrics
 ```
 
 # Milestone 4 continuous batching correctness
@@ -125,7 +125,7 @@ python benchmarks/verify_paged_cache.py --device cuda --steps 50 --small-capacit
 Run from `inference-server` after installing dependencies and downloading the model:
 
 ```sh
-python benchmarks/verify_scheduler.py --device cuda --requests 50 --pool-blocks 256 --max-active 50 --prefill-budget 384 --prefill-chunk 16 --max-iterations 400 --write-metrics --write-trace --record-evidence
+python benchmarks/verify_scheduler.py --device cuda --requests 50 --pool-blocks 256 --max-active 50 --prefill-budget 384 --prefill-chunk 16 --max-iterations 400 --write-metrics --write-trace
 ```
 
 # Milestone 5 completions API correctness (CPU)
@@ -150,7 +150,7 @@ python benchmarks/verify_scheduler.py --device cuda --requests 50 --pool-blocks 
 Run from `inference-server` after installing dependencies and downloading the model:
 
 ```sh
-python benchmarks/verify_http_server.py --device cpu --threads 4 --max-tokens 4 --write-metrics --record-evidence
+python benchmarks/verify_http_server.py --device cpu --threads 4 --max-tokens 4 --write-metrics
 ```
 
 # Milestone 5 completions API correctness (CUDA)
@@ -175,12 +175,12 @@ python benchmarks/verify_http_server.py --device cpu --threads 4 --max-tokens 4 
 Run from `inference-server` after installing dependencies and downloading the model:
 
 ```sh
-python benchmarks/verify_http_server.py --device cuda --threads 4 --max-tokens 4 --write-metrics --record-evidence
+python benchmarks/verify_http_server.py --device cuda --threads 4 --max-tokens 4 --write-metrics
 ```
 
 # Milestone 6 serving benchmark (hf-generate)
 
-For a fresh measurement, choose a new `--output` path and omit `--table-id` and `--write-metrics` to preserve the recorded evidence and this file. The commands below are the exact commands used for the recorded runs; they refuse to overwrite existing trace files.
+For a fresh measurement, choose a new `--output` path and omit `--write-metrics` to preserve the recorded traces and this file. The commands below are the exact commands used for the recorded runs; they refuse to overwrite existing trace files.
 
 - Hardware: NVIDIA L4; NVIDIA driver: 580.178.04; model: Qwen/Qwen2.5-0.5B, revision `060db6499f32faf8b98477b0a26969ef7d8b9987`.
 - Settings: float32, greedy, EOS enabled, prefix caching disabled; one backend on the GPU at a time.
@@ -206,7 +206,7 @@ For a fresh measurement, choose a new `--output` path and omit `--table-id` and 
 Run from `inference-server`:
 
 ```sh
-python benchmarks/serving_benchmark.py run --backend hf-generate --url http://127.0.0.1:8001 --workload data/wikitext2-qwen-128.jsonl --gold artifacts/milestone6-hf-gold.json --requests 64 --max-tokens 32 --concurrency 1 8 32 64 --repeats 3 --warmups 4 --output artifacts/milestone6-hf-traces.json --server-versions 'PyTorch 2.11.0+cu128, Transformers 4.51.3, FastAPI 0.115.12, Uvicorn 0.34.3, HTTPX 0.28.1' --server-command 'python benchmarks/hf_reference_server.py --model-dir models/Qwen2.5-0.5B --device cuda --host 127.0.0.1 --port 8001' --table-id C-e16323864ce6 --write-metrics
+python benchmarks/serving_benchmark.py run --backend hf-generate --url http://127.0.0.1:8001 --workload data/wikitext2-qwen-128.jsonl --gold artifacts/milestone6-hf-gold.json --requests 64 --max-tokens 32 --concurrency 1 8 32 64 --repeats 3 --warmups 4 --output artifacts/milestone6-hf-traces.json --server-versions 'PyTorch 2.11.0+cu128, Transformers 4.51.3, FastAPI 0.115.12, Uvicorn 0.34.3, HTTPX 0.28.1' --server-command 'python benchmarks/hf_reference_server.py --model-dir models/Qwen2.5-0.5B --device cuda --host 127.0.0.1 --port 8001' --write-metrics
 ```
 
 # Milestone 6 serving benchmark (handwritten)
@@ -234,7 +234,7 @@ python benchmarks/serving_benchmark.py run --backend hf-generate --url http://12
 Run from `inference-server`:
 
 ```sh
-python benchmarks/serving_benchmark.py run --backend handwritten --url http://127.0.0.1:8000 --workload data/wikitext2-qwen-128.jsonl --gold artifacts/milestone6-hf-gold.json --requests 64 --max-tokens 32 --concurrency 1 8 32 64 --repeats 3 --warmups 4 --output artifacts/milestone6-handwritten-traces.json --server-versions 'PyTorch 2.11.0+cu128, Transformers 4.51.3 tokenizer, FastAPI 0.115.12, Uvicorn 0.34.3; prefill budget 256, chunk 32' --server-command 'python server.py --device cuda --host 127.0.0.1 --port 8000 --pool-blocks 640 --max-active 64 --max-output-tokens 32' --table-id C-e16323864ce6 --write-metrics
+python benchmarks/serving_benchmark.py run --backend handwritten --url http://127.0.0.1:8000 --workload data/wikitext2-qwen-128.jsonl --gold artifacts/milestone6-hf-gold.json --requests 64 --max-tokens 32 --concurrency 1 8 32 64 --repeats 3 --warmups 4 --output artifacts/milestone6-handwritten-traces.json --server-versions 'PyTorch 2.11.0+cu128, Transformers 4.51.3 tokenizer, FastAPI 0.115.12, Uvicorn 0.34.3; prefill budget 256, chunk 32' --server-command 'python server.py --device cuda --host 127.0.0.1 --port 8000 --pool-blocks 640 --max-active 64 --max-output-tokens 32' --write-metrics
 ```
 
 # Milestone 6 serving benchmark (vllm)
@@ -263,7 +263,7 @@ python benchmarks/serving_benchmark.py run --backend handwritten --url http://12
 Run from `inference-server`:
 
 ```sh
-python benchmarks/serving_benchmark.py run --backend vllm --url http://127.0.0.1:8002 --workload data/wikitext2-qwen-128.jsonl --gold artifacts/milestone6-hf-gold.json --requests 64 --max-tokens 32 --concurrency 1 8 32 64 --repeats 3 --warmups 4 --output artifacts/milestone6-vllm-traces.json --server-versions 'vLLM 0.10.2 V1, PyTorch 2.8.0+cu128, Transformers 4.55.2, FastAPI 0.165.0; FlexAttention float32' --server-command 'VLLM_USE_V1=1 $HOME/vllm-0.10.2/bin/vllm serve $PWD/models/Qwen2.5-0.5B --served-model-name Qwen/Qwen2.5-0.5B --dtype float32 --kv-cache-dtype auto --no-enable-prefix-caching --generation-config vllm --max-model-len 1024 --gpu-memory-utilization 0.5 --block-size 16 --num-gpu-blocks-override 640 --max-num-seqs 64 --max-num-batched-tokens 320 --host 127.0.0.1 --port 8002' --table-id C-e16323864ce6 --write-metrics
+python benchmarks/serving_benchmark.py run --backend vllm --url http://127.0.0.1:8002 --workload data/wikitext2-qwen-128.jsonl --gold artifacts/milestone6-hf-gold.json --requests 64 --max-tokens 32 --concurrency 1 8 32 64 --repeats 3 --warmups 4 --output artifacts/milestone6-vllm-traces.json --server-versions 'vLLM 0.10.2 V1, PyTorch 2.8.0+cu128, Transformers 4.55.2, FastAPI 0.165.0; FlexAttention float32' --server-command 'VLLM_USE_V1=1 $HOME/vllm-0.10.2/bin/vllm serve $PWD/models/Qwen2.5-0.5B --served-model-name Qwen/Qwen2.5-0.5B --dtype float32 --kv-cache-dtype auto --no-enable-prefix-caching --generation-config vllm --max-model-len 1024 --gpu-memory-utilization 0.5 --block-size 16 --num-gpu-blocks-override 640 --max-num-seqs 64 --max-num-batched-tokens 320 --host 127.0.0.1 --port 8002' --write-metrics
 ```
 
 # Final regression suite
@@ -289,13 +289,11 @@ On the L4 environment, the final `python -m pytest tests -q` run reported 90 pas
 | torch | 2 | 15 | 4 | True | 1 | 1 | 0 |
 | triton | 2 | 15 | 4 | True | 1 | 1 | 0 |
 
-- Evidence tables: `C-e797a84c4086` and `C-64103161fb68`.
-
 Run from `inference-server`:
 
 ```sh
-python validate_triton_attention.py --steps 50 --no-evidence
-python validate_triton_preemption.py --no-evidence
+python validate_triton_attention.py --steps 50
+python validate_triton_preemption.py
 ```
 
 # Milestone 7 pooled attention serving comparison
@@ -321,7 +319,6 @@ For a fresh measurement, choose new output paths for the traces and snapshots to
 | triton | 64 | 192 / 192 | 6096 | 73.892969 | 5238.938709 | 15373.567953 | 573.740626 | 786.029339 | 192 | 5904 | 0 | 251658240 | 0 |
 
 - Workload: `data/wikitext2-qwen-128.jsonl`, SHA-256 `74c270dcbbbf54a7b7d8d273a7bd63b7f30a6c18333467a038e5e914a30a0ad5`; gold reference: `artifacts/milestone6-hf-gold.json`; model and gold-generation details are in milestone 6 above.
-- Evidence table: `C-3522afa1fa55`; recovery command: `python benchmarks/report_pooled_comparison.py --table-id C-3522afa1fa55`.
 
 ## torch reproduction
 
@@ -382,14 +379,13 @@ python benchmarks/capture_pooled_cache.py --output artifacts/milestone7-triton-c
 | 8 | prefill | 5459 | 39367.952 |
 
 - Workload SHA-256: `74c270dcbbbf54a7b7d8d273a7bd63b7f30a6c18333467a038e5e914a30a0ad5`; raw per-run and full operator records: `artifacts/milestone8-scheduler-profile.json`.
-- Captured tables: `C-92b046340adf` (baseline), `C-a21fc3dfddc8` (stages), `C-22a9dee1e5a6` (operators).
 - These measurements preceded the packed RoPE integration. To reproduce the original code, replace the script path below with `experiments/milestone8-baseline/benchmarks/profile_scheduler.py`, which imports the preserved baseline modules.
-- Fresh runs must use a new output path and omit `--record-evidence` to avoid overwriting the artifact or duplicating fixed evidence rows.
+- Fresh runs must use a new output path to avoid overwriting the recorded artifact.
 
 Run from `inference-server`:
 
 ```sh
-python benchmarks/profile_scheduler.py --requests 8 --concurrency 1 8 --repeats 3 --output artifacts/milestone8-scheduler-profile.json --record-evidence
+python benchmarks/profile_scheduler.py --requests 8 --concurrency 1 8 --repeats 3 --output artifacts/milestone8-scheduler-profile.json
 ```
 
 # Milestone 8 HTTP optimization comparison
@@ -406,11 +402,11 @@ python benchmarks/profile_scheduler.py --requests 8 --concurrency 1 8 --repeats 
 | Baseline repeat | 6096 | 58.746696 | 713.202529 | 150.554274 | 251658240 | True |
 | Packed RoPE repeat | 6096 | 136.205572 | 397.015331 | 78.670792 | 251658240 | True |
 
-- Captured comparison table: `C-8a37cfde315a`. For fresh measurements use a new `--output` path to preserve original traces.
+- For fresh measurements use a new `--output` path to preserve original traces.
 
 ## Pooled Triton baseline
 
-- Hardware: NVIDIA L4; raw trace: `artifacts/milestone8-http-baseline.json`; task: `T-a073f8a21744`.
+- Hardware: NVIDIA L4; raw trace: `artifacts/milestone8-http-baseline.json`.
 - Server software: PyTorch 2.11.0+cu128, Triton 3.6.0, Transformers 4.51.3, FastAPI 0.115.12, Uvicorn 0.34.3; pooled cache, prefill budget 256, chunk 32.
 
 | Repetition | Output tokens | Wall time (s) | Throughput (tokens/s) |
@@ -428,7 +424,7 @@ python benchmarks/serving_benchmark.py run --backend pooled-triton-baseline --ur
 
 ## Packed RoPE
 
-- Hardware: NVIDIA L4; raw trace: `artifacts/milestone8-rope-http.json`; task: `T-63bffa21a558`.
+- Hardware: NVIDIA L4; raw trace: `artifacts/milestone8-rope-http.json`.
 - Server software: PyTorch 2.11.0+cu128, Triton 3.6.0, Transformers 4.51.3, FastAPI 0.115.12, Uvicorn 0.34.3; pooled cache, prefill budget 256, chunk 32.
 
 | Repetition | Output tokens | Wall time (s) | Throughput (tokens/s) |
@@ -446,7 +442,7 @@ python benchmarks/serving_benchmark.py run --backend packed-rope --url http://12
 
 ## Baseline repeat
 
-- Hardware: NVIDIA L4; raw trace: `artifacts/milestone8-baseline-repeat-http.json`; task: `T-39d64a5ce251`.
+- Hardware: NVIDIA L4; raw trace: `artifacts/milestone8-baseline-repeat-http.json`.
 - Server software: PyTorch 2.11.0+cu128, Triton 3.6.0, Transformers 4.51.3, FastAPI 0.115.12, Uvicorn 0.34.3; pooled cache, prefill budget 256, chunk 32.
 
 | Repetition | Output tokens | Wall time (s) | Throughput (tokens/s) |
@@ -464,7 +460,7 @@ python benchmarks/serving_benchmark.py run --backend pooled-triton-baseline-repe
 
 ## Packed RoPE repeat
 
-- Hardware: NVIDIA L4; raw trace: `artifacts/milestone8-rope-verification-http.json`; task: `T-7d114c1f418d`.
+- Hardware: NVIDIA L4; raw trace: `artifacts/milestone8-rope-verification-http.json`.
 - Server software: PyTorch 2.11.0+cu128, Triton 3.6.0, Transformers 4.51.3, FastAPI 0.115.12, Uvicorn 0.34.3; pooled cache, prefill budget 256, chunk 32.
 
 | Repetition | Output tokens | Wall time (s) | Throughput (tokens/s) |
@@ -505,12 +501,12 @@ python benchmarks/serving_benchmark.py run --backend packed-rope --url http://12
 | 3 | 11, 12, 71 | 50 | 156 | 0 | 0.001 | True | True | 0 |
 
 - Final integrated regression suite: `91 passed, 1 warning in 30.16s` from `python -m pytest tests -q` (the warning is Starlette’s deprecated AnyIO alias).
-- Captured tables: `C-1702e939ef3c`, `C-312e43d1afe5`, `C-a9e5ce1ff7f0`. The isolated candidate and integrated `model.py` were byte-identical at integration.
+- The isolated candidate and integrated `model.py` were byte-identical at integration.
 
-Run from `inference-server`; use `--no-evidence` to avoid duplicate table rows:
+Run from `inference-server`:
 
 ```sh
-python validate_triton_attention.py --steps 50 --no-evidence
-python validate_triton_preemption.py --no-evidence
+python validate_triton_attention.py --steps 50
+python validate_triton_preemption.py
 python -m pytest tests -q
 ```

@@ -65,7 +65,7 @@ def main():
     parser.add_argument("--source", type=Path, default=ROOT / "data/wikitext-2-raw-test.parquet")
     parser.add_argument("--model-dir", type=Path, default=ROOT / "models/Qwen2.5-0.5B")
     parser.add_argument("--output", type=Path, default=ROOT / "data/wikitext2-qwen-128.jsonl")
-    parser.add_argument("--record-evidence", action="store_true", help="Record verification in Qualia")
+    parser.add_argument("--record-evidence", action="store_true", help="Optional: also save results to a Qualia results store (requires the qualia package)")
     args = parser.parse_args()
     if not args.source.exists():
         args.source.parent.mkdir(parents=True, exist_ok=True)

@@ -109,7 +109,7 @@ python server.py --device cuda --pool-backend pooled --attention-backend triton
 
 Install a CUDA-compatible Triton package if it is not already provided by the PyTorch environment. The pooled allocator reserves its entire KV tensor at startup, so it does not have the lazy allocator's memory-growth behavior. The Triton kernel handles causal prefill and decode, grouped-query attention, and fragmented page tables; it accumulates softmax in float32. For packed Triton forwards, rotary angles are computed once for all token positions and reused across layers, and the rotations are applied to the packed query and key tensors. The lazy and pooled PyTorch attention paths remain separate. The kernel is a correctness-oriented implementation rather than a tuned production kernel: cache writes and page-table metadata construction remain outside the kernel. The recorded numerical validation covers float32 on the specified device, not every dtype, context length, or GPU.
 
-Run `python validate_triton_attention.py --steps 50 --no-evidence` and `python validate_triton_preemption.py --no-evidence` from this directory to repeat the real-model checks. The `--no-evidence` option avoids adding duplicate rows to the recorded Qualia tables. See `METRICS.md` for the comparison protocol and measured results.
+Run `python validate_triton_attention.py --steps 50` and `python validate_triton_preemption.py` from this directory to repeat the real-model checks. See `METRICS.md` for the comparison protocol and measured results.
 
 ## Files
 
@@ -178,6 +178,6 @@ The HTTP runner loads real Qwen weights and starts a loopback server. It compare
 
 The serving benchmark uses fixed-length prompts selected from the pinned WikiText-2 test split and compares actual generated token IDs. The reference service uses Hugging Face `generate()` outside the learning server. See `data/wikitext2-workload.md` for dataset provenance and its unresolved license-label inconsistency; review the applicable terms before redistributing excerpts. Benchmark measurements and server startup commands are recorded in `METRICS.md`.
 
-The exact commands used for the recorded runs include `--record-evidence`, which also saves the computed values to the Qualia workspace knowledge graph and requires Qualia's runtime client. Omit that flag outside Qualia. Each `--write-metrics` option updates its own milestone section while preserving the other sections; omit it to leave recorded results unchanged.
+Each `--write-metrics` option updates its own milestone section while preserving the other sections; omit it to leave recorded results unchanged.
 
 **Reference warning:** Transformers may warn about sliding-window attention because the checkpoint config contains a window length, even though its `use_sliding_window` flag is false. In this reference version the causal-mask code still consults that length. The tested sequences are shorter than the window, so the window does not remove any otherwise visible positions. Longer-context behavior has not been validated by this test.
