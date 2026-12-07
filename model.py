@@ -81,7 +81,7 @@ class Attention(nn.Module):
         attended = torch.matmul(probabilities, v).transpose(1, 2).contiguous()
         return self.o_proj(attended.view(batch, length, -1))
 
-    def forward_packed(self, x, segments, layer_index, rotary):
+    def forward_packed(self, x, segments, layer_index, rotary, plan=None):
         """Project and rotate all tokens together, then run one masked attention call."""
         cos, sin = rotary
         q = self.q_proj(x).view(-1, self.num_heads, self.head_dim)
@@ -100,24 +100,32 @@ class Attention(nn.Module):
                                    v[start:end].transpose(0, 1)[None], gather=False)
                 start = end
             return self.o_proj(paged_attention(q, segments, layer_index).reshape(x.shape[0], -1))
-        # Each cache returns its full prefix [1, kv_heads, total, dim]; pad prefixes and
-        # queries into one batch so a single attention call serves every sequence.
-        # ponytail: the per-cache gather is still a Python loop; the Triton path avoids it.
         lengths = [length for length, _ in segments]
-        offsets, keys, values = [], [], []
-        start = 0
-        for length, cache in segments:
-            end = start + length
-            offsets.append(cache.length)
-            full_k, full_v = cache.append_layer(layer_index, k[start:end].transpose(0, 1)[None],
-                                                v[start:end].transpose(0, 1)[None])
-            keys.append(full_k[0].transpose(0, 1))
-            values.append(full_v[0].transpose(0, 1))
-            start = end
+        offsets = [cache.length for _, cache in segments]
         pad = torch.nn.utils.rnn.pad_sequence
+        if plan is not None:
+            # Shared pool: one scatter writes every new token, one index gathers every
+            # sequence's blocks as [batch, kv_heads, blocks * block_size, dim].
+            pool, blocks, within, table = plan
+            pool_k, pool_v = pool.keys[layer_index], pool.values[layer_index]
+            pool_k[blocks, :, within] = k
+            pool_v[blocks, :, within] = v
+            batch_k = pool_k[table].transpose(1, 2).flatten(2, 3)
+            batch_v = pool_v[table].transpose(1, 2).flatten(2, 3)
+        else:
+            # Lazy blocks are separate tensors, so each cache gathers its own prefix.
+            keys, values = [], []
+            start = 0
+            for length, cache in segments:
+                end = start + length
+                full_k, full_v = cache.append_layer(layer_index, k[start:end].transpose(0, 1)[None],
+                                                    v[start:end].transpose(0, 1)[None])
+                keys.append(full_k[0].transpose(0, 1))
+                values.append(full_v[0].transpose(0, 1))
+                start = end
+            batch_k = pad(keys, batch_first=True).transpose(1, 2)
+            batch_v = pad(values, batch_first=True).transpose(1, 2)
         batch_q = pad(list(q.split(lengths)), batch_first=True).transpose(1, 2)
-        batch_k = pad(keys, batch_first=True).transpose(1, 2)
-        batch_v = pad(values, batch_first=True).transpose(1, 2)
         copies = self.num_heads // self.num_kv_heads
         batch_k = batch_k.repeat_interleave(copies, dim=1)
         batch_v = batch_v.repeat_interleave(copies, dim=1)
@@ -126,11 +134,36 @@ class Attention(nn.Module):
         query_positions = offsets[:, None] + torch.arange(batch_q.shape[2], device=device)
         key_positions = torch.arange(batch_k.shape[2], device=device)
         # Causal per sequence. A real query at position p only sees keys 0..p, which all
-        # exist, so padding is never attended; padded query rows are discarded below.
+        # exist, so padding (or a pool block's stale tail) is never attended; padded
+        # query rows are discarded below.
         mask = key_positions[None, None, :] <= query_positions[:, :, None]
         attended = F.scaled_dot_product_attention(batch_q, batch_k, batch_v, attn_mask=mask[:, None])
         attended = attended.transpose(1, 2).reshape(len(lengths), -1, self.num_heads * self.head_dim)
         return self.o_proj(torch.cat([attended[index, :length] for index, length in enumerate(lengths)]))
+
+
+def _pooled_plan(segments, device):
+    """Write slots and padded block tables for one packed call, or None if caches
+    do not share one PyTorch-backend pool. Ownership is checked once per call here
+    instead of once per block per layer."""
+    from paged_pool import PooledBlockAllocator
+    pool = segments[0][1].allocator
+    if not isinstance(pool, PooledBlockAllocator) or pool.attention_backend != "torch":
+        return None
+    if any(cache.allocator is not pool for _, cache in segments):
+        return None
+    size = pool.block_size
+    blocks, within, tables = [], [], []
+    for length, cache in segments:
+        for block_id in cache.block_table:
+            pool.get(block_id, cache._owner)
+        for position in range(cache.length, cache.length + length):
+            blocks.append(cache.block_table[position // size])
+            within.append(position % size)
+        tables.append(torch.tensor(cache.block_table, dtype=torch.long))
+    as_index = lambda values: torch.tensor(values, dtype=torch.long, device=device)
+    table = torch.nn.utils.rnn.pad_sequence(tables, batch_first=True).to(device)
+    return pool, as_index(blocks), as_index(within), table
 
 
 class MLP(nn.Module):
@@ -305,9 +338,10 @@ class QwenForCausalLM(nn.Module):
             angles = torch.outer(positions, inv_freq)
             angles = torch.cat((angles, angles), dim=-1).unsqueeze(1)
             rotary = (angles.cos().to(weight.dtype), angles.sin().to(weight.dtype))
+            plan = _pooled_plan(segments, weight.device)
             hidden = self.model.embed_tokens(packed_ids)
             for index, layer in enumerate(self.model.layers):
-                hidden = hidden + layer.self_attn.forward_packed(layer.input_layernorm(hidden), segments, index, rotary)
+                hidden = hidden + layer.self_attn.forward_packed(layer.input_layernorm(hidden), segments, index, rotary, plan)
                 hidden = hidden + layer.mlp(layer.post_attention_layernorm(hidden))
             hidden = self.model.norm(hidden)
             ends = []
