@@ -72,7 +72,7 @@ curl http://127.0.0.1:8000/v1/completions -H 'Content-Type: application/json' \
 - `triton_paged_attention.py`: Triton causal paged attention for packed queries.
 - `scheduler.py`, `server_worker.py`, `server.py`: batching scheduler, worker thread, HTTP API.
 - `tests/`: unit tests, plus `tests/test_reference.py` for the real-model comparison against Hugging Face.
-- `validate_*.py`: real-model checks of the cached, paged and Triton paths.
+- `validation/`: real-model checks of the cached, paged and Triton paths.
 - `benchmarks/serving_benchmark.py`, `benchmarks/hf_reference_server.py`: serving benchmark and HF baseline server.
 - `benchmarks/benchmark_kv_cache.py`, `benchmarks/verify_*.py`: per-milestone correctness and performance runners.
 - `artifacts/`: raw traces behind every number in `METRICS.md`.
@@ -85,7 +85,7 @@ This is v1. A v2 rebuild addresses what v1's benchmarks showed:
 
 <!-- v2 is public at [batched-llm-inference](https://github.com/Lushenwar/batched-llm-inference). -->
 
-- **Attention loops over sequences in Python.** Packed batches share the projections and MLP, but attention runs one sequence at a time, so throughput levels off around 40 tok/s on an L4 at 32 concurrent requests, while vLLM reaches 462. v2 runs one batched attention call, then a Triton kernel.
+- **Attention loops over sequences in Python.** Packed batches share the projections and MLP, but attention runs one sequence at a time, so throughput levels off around 40 tok/s on an L4 at 32 concurrent requests, while vLLM reaches 462. The PyTorch path now runs one padded, masked attention call per layer (checked against the per-sequence path on CPU; not yet benchmarked on GPU).
 - **KV blocks are created when needed by default.** v2 creates one fixed pool at startup and never grows it.
 - **Everything runs in fp32, benchmarks included.** v2 benchmarks in bf16 and keeps fp32 for correctness tests.
 - **The baseline was serial HF `generate` under closed-loop load.** v2 compares against naive static batching under Poisson arrivals, and benchmarks v1 with the same client.

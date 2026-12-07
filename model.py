@@ -2,7 +2,7 @@
 
 Inputs are unpadded token IDs of shape [batch, sequence]. The return value is
 float32 logits [batch, sequence, vocabulary]. An optional KV cache supports one
-sequence at a time. Packed ragged execution is also supported. The optional
+sequence at a time. Packed ragged execution runs one padded, masked attention call per layer. The optional
 pooled allocator can use a Triton attention kernel; there is no dropout,
 sampling, or padding mask.
 """
@@ -81,48 +81,56 @@ class Attention(nn.Module):
         attended = torch.matmul(probabilities, v).transpose(1, 2).contiguous()
         return self.o_proj(attended.view(batch, length, -1))
 
-    def forward_packed(self, x, segments, layer_index, rotary=None):
-        """Project all tokens together; gather attention independently per sequence."""
-        q_all, k_all, v_all = self.q_proj(x), self.k_proj(x), self.v_proj(x)
+    def forward_packed(self, x, segments, layer_index, rotary):
+        """Project and rotate all tokens together, then run one masked attention call."""
+        cos, sin = rotary
+        q = self.q_proj(x).view(-1, self.num_heads, self.head_dim)
+        k = self.k_proj(x).view(-1, self.num_kv_heads, self.head_dim)
+        v = self.v_proj(x).view(-1, self.num_kv_heads, self.head_dim)
+        q_first, q_second = q.chunk(2, dim=-1)
+        k_first, k_second = k.chunk(2, dim=-1)
+        q = (q * cos + torch.cat((-q_second, q_first), dim=-1) * sin).contiguous()
+        k = k * cos + torch.cat((-k_second, k_first), dim=-1) * sin
         if any(getattr(cache.allocator, "attention_backend", None) == "triton" for _, cache in segments):
             from triton_paged_attention import paged_attention
-            cos, sin = rotary
-            q = q_all.view(-1, self.num_heads, self.head_dim)
-            k = k_all.view(-1, self.num_kv_heads, self.head_dim)
-            q_first, q_second = q.chunk(2, dim=-1)
-            k_first, k_second = k.chunk(2, dim=-1)
-            packed_q = (q * cos + torch.cat((-q_second, q_first), dim=-1) * sin).contiguous()
-            packed_k = k * cos + torch.cat((-k_second, k_first), dim=-1) * sin
             start = 0
             for length, cache in segments:
                 end = start + length
-                k = packed_k[start:end].view(1, length, self.num_kv_heads, self.head_dim).transpose(1, 2)
-                v = v_all[start:end].view(1, length, self.num_kv_heads, self.head_dim).transpose(1, 2)
-                cache.append_layer(layer_index, k, v, gather=False)
+                cache.append_layer(layer_index, k[start:end].transpose(0, 1)[None],
+                                   v[start:end].transpose(0, 1)[None], gather=False)
                 start = end
-            return self.o_proj(paged_attention(packed_q, segments, layer_index).reshape(x.shape[0], -1))
-        outputs = []
+            return self.o_proj(paged_attention(q, segments, layer_index).reshape(x.shape[0], -1))
+        # Each cache returns its full prefix [1, kv_heads, total, dim]; pad prefixes and
+        # queries into one batch so a single attention call serves every sequence.
+        # ponytail: the per-cache gather is still a Python loop; the Triton path avoids it.
+        lengths = [length for length, _ in segments]
+        offsets, keys, values = [], [], []
         start = 0
         for length, cache in segments:
             end = start + length
-            q = q_all[start:end].view(1, length, self.num_heads, self.head_dim).transpose(1, 2)
-            k = k_all[start:end].view(1, length, self.num_kv_heads, self.head_dim).transpose(1, 2)
-            v = v_all[start:end].view(1, length, self.num_kv_heads, self.head_dim).transpose(1, 2)
-            offset = cache.length
-            q, k = apply_rope(q, k, self.theta, position_offset=offset)
-            k, v = cache.append_layer(layer_index, k, v)
-            copies = self.num_heads // self.num_kv_heads
-            k = k.repeat_interleave(copies, dim=1)
-            v = v.repeat_interleave(copies, dim=1)
-            scores = torch.matmul(q, k.transpose(-2, -1)) / math.sqrt(self.head_dim)
-            query_positions = torch.arange(offset, offset + length, device=x.device)
-            key_positions = torch.arange(offset + length, device=x.device)
-            scores = scores.masked_fill(key_positions[None, :] > query_positions[:, None], float("-inf"))
-            probabilities = F.softmax(scores, dim=-1, dtype=torch.float32).to(q.dtype)
-            attended = torch.matmul(probabilities, v).transpose(1, 2).contiguous()
-            outputs.append(attended.view(length, self.num_heads * self.head_dim))
+            offsets.append(cache.length)
+            full_k, full_v = cache.append_layer(layer_index, k[start:end].transpose(0, 1)[None],
+                                                v[start:end].transpose(0, 1)[None])
+            keys.append(full_k[0].transpose(0, 1))
+            values.append(full_v[0].transpose(0, 1))
             start = end
-        return self.o_proj(torch.cat(outputs, dim=0))
+        pad = torch.nn.utils.rnn.pad_sequence
+        batch_q = pad(list(q.split(lengths)), batch_first=True).transpose(1, 2)
+        batch_k = pad(keys, batch_first=True).transpose(1, 2)
+        batch_v = pad(values, batch_first=True).transpose(1, 2)
+        copies = self.num_heads // self.num_kv_heads
+        batch_k = batch_k.repeat_interleave(copies, dim=1)
+        batch_v = batch_v.repeat_interleave(copies, dim=1)
+        device = x.device
+        offsets = torch.tensor(offsets, device=device)
+        query_positions = offsets[:, None] + torch.arange(batch_q.shape[2], device=device)
+        key_positions = torch.arange(batch_k.shape[2], device=device)
+        # Causal per sequence. A real query at position p only sees keys 0..p, which all
+        # exist, so padding is never attended; padded query rows are discarded below.
+        mask = key_positions[None, None, :] <= query_positions[:, :, None]
+        attended = F.scaled_dot_product_attention(batch_q, batch_k, batch_v, attn_mask=mask[:, None])
+        attended = attended.transpose(1, 2).reshape(len(lengths), -1, self.num_heads * self.head_dim)
+        return self.o_proj(torch.cat([attended[index, :length] for index, length in enumerate(lengths)]))
 
 
 class MLP(nn.Module):
@@ -288,17 +296,15 @@ class QwenForCausalLM(nn.Module):
                 reserved.append(cache)
             packed_ids = torch.cat([token_ids for token_ids, _ in items])
             segments = [(token_ids.numel(), cache) for token_ids, cache in items]
-            rotary = None
-            if any(getattr(cache.allocator, "attention_backend", None) == "triton" for _, cache in segments):
-                positions = torch.tensor([position for length, cache in segments
-                                          for position in range(cache.length, cache.length + length)],
-                                         device=weight.device, dtype=torch.float32)
-                dim = attention.head_dim
-                inv_freq = 1.0 / (attention.theta ** (torch.arange(0, dim, 2, device=weight.device,
-                                                                   dtype=torch.float32) / dim))
-                angles = torch.outer(positions, inv_freq)
-                angles = torch.cat((angles, angles), dim=-1).unsqueeze(1)
-                rotary = (angles.cos().to(weight.dtype), angles.sin().to(weight.dtype))
+            positions = torch.tensor([position for length, cache in segments
+                                      for position in range(cache.length, cache.length + length)],
+                                     device=weight.device, dtype=torch.float32)
+            dim = attention.head_dim
+            inv_freq = 1.0 / (attention.theta ** (torch.arange(0, dim, 2, device=weight.device,
+                                                               dtype=torch.float32) / dim))
+            angles = torch.outer(positions, inv_freq)
+            angles = torch.cat((angles, angles), dim=-1).unsqueeze(1)
+            rotary = (angles.cos().to(weight.dtype), angles.sin().to(weight.dtype))
             hidden = self.model.embed_tokens(packed_ids)
             for index, layer in enumerate(self.model.layers):
                 hidden = hidden + layer.self_attn.forward_packed(layer.input_layernorm(hidden), segments, index, rotary)

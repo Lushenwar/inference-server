@@ -82,3 +82,19 @@ def test_duplicate_cache_is_rejected_before_allocation():
     with torch.inference_mode(), pytest.raises(ValueError, match="distinct cache"):
         model.forward_packed([(torch.tensor([1]), cache), (torch.tensor([2]), cache)])
     assert cache.length == 0 and pool.allocated_blocks == 0
+
+
+def test_mixed_prefill_and_decode_batch_matches_individual_forwards():
+    """Padding must not leak: a 1-token decode, a fresh prefill and a mid-sequence chunk share one call."""
+    model = make_tiny_model()
+    pool = model.create_paged_allocator(max_blocks=8)
+    caches = [model.create_paged_cache(pool, capacity=24) for _ in range(3)]
+    history = [torch.arange(1, 20), torch.tensor([], dtype=torch.long), torch.tensor([7, 8, 9])]
+    chunks = [torch.tensor([20]), torch.arange(20, 31), torch.tensor([10, 11, 12, 13])]
+    with torch.inference_mode():
+        for tokens, cache in zip(history, caches):
+            if tokens.numel():
+                model(tokens.unsqueeze(0), cache=cache)
+        packed = model.forward_packed(list(zip(chunks, caches)))
+        expected = torch.stack([model(torch.cat((h, c)).unsqueeze(0))[0, -1] for h, c in zip(history, chunks)])
+    torch.testing.assert_close(packed, expected, atol=1e-6, rtol=1e-5)
