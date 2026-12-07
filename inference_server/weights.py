@@ -5,7 +5,7 @@ from pathlib import Path
 import torch
 from safetensors.torch import load_file
 
-from model import QwenForCausalLM
+from inference_server.model import QwenForCausalLM
 
 
 def load_model(model_dir, device="cpu"):

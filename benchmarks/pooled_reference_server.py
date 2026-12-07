@@ -10,8 +10,8 @@ import torch
 import uvicorn
 from transformers import AutoTokenizer
 
-from server import ServerSettings, create_app
-from weights import load_model
+from inference_server.server import ServerSettings, create_app
+from inference_server.weights import load_model
 
 
 def main():

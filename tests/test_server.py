@@ -9,9 +9,9 @@ from fastapi.testclient import TestClient
 from transformers import AutoTokenizer
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from model import QwenForCausalLM
-from server import ServerSettings, create_app
-from server_worker import ClientChannel
+from inference_server.model import QwenForCausalLM
+from inference_server.server import ServerSettings, create_app
+from inference_server.server_worker import ClientChannel
 
 MODEL_DIR = Path(__file__).resolve().parents[1] / "models" / "Qwen2.5-0.5B"
 

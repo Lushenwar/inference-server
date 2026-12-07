@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "benchmarks"))
 from hf_reference_server import create_app
-from incremental_decoder import _BYTE_LEVEL_INVERSE
+from inference_server.incremental_decoder import _BYTE_LEVEL_INVERSE
 
 
 @pytest.fixture(scope="module")

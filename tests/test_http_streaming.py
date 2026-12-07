@@ -11,8 +11,8 @@ import httpx
 import uvicorn
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from server import ServerSettings, create_app
-from server_worker import ClientChannel
+from inference_server.server import ServerSettings, create_app
+from inference_server.server_worker import ClientChannel
 from test_server import tiny_model, tokenizer
 
 

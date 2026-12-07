@@ -14,7 +14,7 @@ from transformers import AutoTokenizer
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from validate_paged_cache import PAGED_PROMPTS
 from validate_cache import TOLERANCE
-from weights import load_model
+from inference_server.weights import load_model
 
 
 def main():

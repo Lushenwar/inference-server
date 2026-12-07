@@ -15,10 +15,10 @@ from transformers import AutoTokenizer
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "validation")]
-from download_model import MODEL_ID, REVISION
-from scheduler import ContinuousScheduler
+from inference_server.download_model import MODEL_ID, REVISION
+from inference_server.scheduler import ContinuousScheduler
 from validate_paged_cache import LONG_PROMPT
-from weights import load_model
+from inference_server.weights import load_model
 
 MODEL_DIR = Path("models/Qwen2.5-0.5B")
 

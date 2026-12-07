@@ -6,7 +6,7 @@ import pytest
 import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from paged_cache import OutOfBlocks
+from inference_server.paged_cache import OutOfBlocks
 from test_kv_cache import make_tiny_model
 
 

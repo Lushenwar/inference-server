@@ -20,10 +20,10 @@ from tqdm import tqdm
 from transformers import AutoTokenizer
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from download_model import MODEL_ID, REVISION
-from incremental_decoder import IncrementalDecoder
-from server import ServerSettings, create_app
-from weights import load_model
+from inference_server.download_model import MODEL_ID, REVISION
+from inference_server.incremental_decoder import IncrementalDecoder
+from inference_server.server import ServerSettings, create_app
+from inference_server.weights import load_model
 
 MODEL_DIR = Path("models/Qwen2.5-0.5B")
 PROMPTS = ("The capital of France is", "A cat says")

@@ -61,7 +61,7 @@ class Attention(nn.Module):
         v = self.v_proj(x).view(batch, length, self.num_kv_heads, self.head_dim).transpose(1, 2)
         q, k = apply_rope(q, k, self.theta, position_offset=offset)
         if cache is not None and getattr(getattr(cache, "allocator", None), "attention_backend", None) == "triton":
-            from triton_paged_attention import paged_attention
+            from inference_server.triton_paged_attention import paged_attention
             cache.append_layer(layer_index, k, v, gather=False)
             packed_q = q.transpose(1, 2).contiguous().view(length, self.num_heads, self.head_dim)
             attended = paged_attention(packed_q, [(length, cache)], layer_index)
@@ -92,7 +92,7 @@ class Attention(nn.Module):
         q = (q * cos + torch.cat((-q_second, q_first), dim=-1) * sin).contiguous()
         k = k * cos + torch.cat((-k_second, k_first), dim=-1) * sin
         if any(getattr(cache.allocator, "attention_backend", None) == "triton" for _, cache in segments):
-            from triton_paged_attention import paged_attention
+            from inference_server.triton_paged_attention import paged_attention
             start = 0
             for length, cache in segments:
                 end = start + length
@@ -146,7 +146,7 @@ def _pooled_plan(segments, device):
     """Write slots and padded block tables for one packed call, or None if caches
     do not share one PyTorch-backend pool. Ownership is checked once per call here
     instead of once per block per layer."""
-    from paged_pool import PooledBlockAllocator
+    from inference_server.paged_pool import PooledBlockAllocator
     pool = segments[0][1].allocator
     if not isinstance(pool, PooledBlockAllocator) or pool.attention_backend != "torch":
         return None
@@ -228,7 +228,7 @@ class QwenForCausalLM(nn.Module):
 
     def create_cache(self, capacity):
         """Allocate storage for one request on the model's device and dtype."""
-        from kv_cache import KVCache
+        from inference_server.kv_cache import KVCache
         if capacity > self.max_positions:
             raise ValueError("Cache capacity exceeds the configured context length")
         attention = self.model.layers[0].self_attn
@@ -238,7 +238,7 @@ class QwenForCausalLM(nn.Module):
 
     def create_paged_allocator(self, max_blocks, *, pool_backend="lazy", attention_backend="torch"):
         """Create the default lazy allocator or an optional fixed-size KV pool."""
-        from paged_cache import BlockAllocator
+        from inference_server.paged_cache import BlockAllocator
         if pool_backend not in ("lazy", "pooled"):
             raise ValueError("pool_backend must be lazy or pooled")
         if attention_backend not in ("torch", "triton"):
@@ -249,14 +249,14 @@ class QwenForCausalLM(nn.Module):
         weight = self.model.embed_tokens.weight
         args = (len(self.model.layers), attention.num_kv_heads, attention.head_dim, max_blocks)
         if pool_backend == "pooled":
-            from paged_pool import PooledBlockAllocator
+            from inference_server.paged_pool import PooledBlockAllocator
             return PooledBlockAllocator(*args, device=weight.device, dtype=weight.dtype,
                                         attention_backend=attention_backend)
         return BlockAllocator(*args, device=weight.device, dtype=weight.dtype)
 
     def create_paged_cache(self, allocator, capacity):
         """Create a sequence's logical block table in a shared allocator."""
-        from paged_cache import PagedKVCache
+        from inference_server.paged_cache import PagedKVCache
         if capacity > self.max_positions:
             raise ValueError("Cache capacity exceeds the configured context length")
         return PagedKVCache(allocator, capacity)

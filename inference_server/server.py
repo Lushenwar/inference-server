@@ -12,11 +12,11 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, StreamingResponse
 from transformers import AutoTokenizer
 
-from download_model import MODEL_ID
-from incremental_decoder import IncrementalDecoder
-from scheduler import ContinuousScheduler
-from server_worker import ClientChannel, SchedulerWorker
-from weights import load_model
+from inference_server.download_model import MODEL_ID
+from inference_server.incremental_decoder import IncrementalDecoder
+from inference_server.scheduler import ContinuousScheduler
+from inference_server.server_worker import ClientChannel, SchedulerWorker
+from inference_server.weights import load_model
 
 
 @dataclass(frozen=True)

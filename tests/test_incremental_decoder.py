@@ -7,7 +7,7 @@ import pytest
 from transformers import AutoTokenizer
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from incremental_decoder import IncrementalDecoder, _BYTE_LEVEL_INVERSE
+from inference_server.incremental_decoder import IncrementalDecoder, _BYTE_LEVEL_INVERSE
 
 
 MODEL_DIR = Path(__file__).resolve().parents[1] / "models" / "Qwen2.5-0.5B"

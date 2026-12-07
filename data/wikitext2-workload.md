@@ -6,7 +6,7 @@ The workload is drawn from `Salesforce/wikitext`, configuration `wikitext-2-raw-
 
 ## Reproduce
 
-From the repository root, install the project's requirements and `pyarrow` (tested with `pyarrow==26.0.1`, `transformers==4.51.3`, and `huggingface-hub==0.36.2`). Run `python download_model.py` if the pinned tokenizer files are missing. Then run:
+From the repository root, install the project's requirements and `pyarrow` (tested with `pyarrow==26.0.1`, `transformers==4.51.3`, and `huggingface-hub==0.36.2`). Run `python -m inference_server.download_model` if the pinned tokenizer files are missing. Then run:
 
 ```sh
 python benchmarks/prepare_workload.py

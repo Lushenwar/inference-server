@@ -72,7 +72,7 @@ A caller can submit more requests between steps. Stop-token IDs are optional and
 From this directory, after downloading the pinned model and installing dependencies:
 
 ```sh
-python server.py --device cpu --host 127.0.0.1 --port 8000
+python -m inference_server.server --device cpu --host 127.0.0.1 --port 8000
 ```
 
 Use `--device cuda` on a CUDA machine. In another terminal, request an ordinary completion:
@@ -92,7 +92,7 @@ The supported request fields are `model`, a single string `prompt`, `max_tokens`
 The default server uses lazy KV allocation and PyTorch attention. On CUDA, a fixed, preallocated pool can instead be used with either PyTorch gather attention or the experimental Triton paged-attention kernel:
 
 ```sh
-python server.py --device cuda --pool-backend pooled --attention-backend triton
+python -m inference_server.server --device cuda --pool-backend pooled --attention-backend triton
 # Comparison path: replace `triton` with `torch`.
 ```
 
@@ -106,7 +106,7 @@ From this directory, create an environment with PyTorch appropriate for your mac
 
 ```sh
 python -m pip install -r requirements.txt
-python download_model.py
+python -m inference_server.download_model
 python -m pytest -q tests/test_components.py tests/test_kv_cache.py tests/test_paged_cache.py tests/test_packed_forward.py tests/test_scheduler.py tests/test_incremental_decoder.py tests/test_server.py tests/test_http_streaming.py
 python tests/test_reference.py --device cuda --steps 50
 python benchmarks/benchmark_kv_cache.py --device cuda --correctness-steps 50 --decode-steps 128 --warmups 2 --repeats 5 --write-metrics
@@ -134,19 +134,19 @@ Each `--write-metrics` option updates its own milestone section while preserving
 
 ## Files
 
-- `paged_pool.py`: optional fixed-size KV allocator shared by the attention backends.
-- `triton_paged_attention.py`: Triton causal paged attention for packed queries.
+- `inference_server/paged_pool.py`: optional fixed-size KV allocator shared by the attention backends.
+- `inference_server/triton_paged_attention.py`: Triton causal paged attention for packed queries.
 - `tests/test_triton_paged_attention.py`: pooled attention and integration tests.
 - `validation/validate_triton_attention.py`, `validation/validate_triton_preemption.py`: real-model validation.
-- `model.py`: RMSNorm, RoPE, attention, MLP and transformer forward pass.
-- `kv_cache.py`: fixed-capacity, single-sequence contiguous KV storage.
-- `paged_cache.py`: lazy block allocator and per-sequence block tables.
-- `scheduler.py`: request lifecycle, packed iterations, cancellation and preemption.
-- `server_worker.py`: single-owner scheduler thread and bounded client channels.
-- `server.py`: FastAPI completions and SSE endpoint.
-- `incremental_decoder.py`: UTF-8-safe incremental Qwen token decoding.
-- `weights.py`: config and strict safetensors checkpoint loading.
-- `download_model.py`: model download pinned to a specific upstream revision.
+- `inference_server/model.py`: RMSNorm, RoPE, attention, MLP and transformer forward pass.
+- `inference_server/kv_cache.py`: fixed-capacity, single-sequence contiguous KV storage.
+- `inference_server/paged_cache.py`: lazy block allocator and per-sequence block tables.
+- `inference_server/scheduler.py`: request lifecycle, packed iterations, cancellation and preemption.
+- `inference_server/server_worker.py`: single-owner scheduler thread and bounded client channels.
+- `inference_server/server.py`: FastAPI completions and SSE endpoint.
+- `inference_server/incremental_decoder.py`: UTF-8-safe incremental Qwen token decoding.
+- `inference_server/weights.py`: config and strict safetensors checkpoint loading.
+- `inference_server/download_model.py`: model download pinned to a specific upstream revision.
 - `tests/test_components.py`: small checks for normalization, RoPE and causal masking.
 - `tests/test_kv_cache.py`: cache chunking, reset, bounds and invalid usage tests.
 - `tests/test_paged_cache.py`: paging, shared blocks, exhaustion and rollback tests.
