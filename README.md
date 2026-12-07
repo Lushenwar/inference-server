@@ -36,7 +36,7 @@ model.py ───────────── Qwen2 forward: RMSNorm, RoPE, g
       │                packed forward shares projections and MLP across sequences
       ▼
 paged_cache.py ─────── 16-token KV blocks + per-sequence block tables
-paged_pool.py          (lazy allocator, or one fixed pool at startup)
+paged_pool.py          (one fixed pool at startup, the default; or lazy allocator)
 triton_paged_attention.py   Triton kernel over the block tables
       │
       ▼
@@ -58,7 +58,7 @@ python -m pytest tests -q                    # CUDA-only tests skip on CPU
 python -m inference_server.server --device cuda   # or --device cpu; listens on 127.0.0.1:8000
 ```
 
-Optional Triton backend: `python -m inference_server.server --device cuda --pool-backend pooled --attention-backend triton`.
+The server uses the fixed KV pool by default (`--pool-backend lazy` restores the lazy allocator). Optional Triton backend: `python -m inference_server.server --device cuda --attention-backend triton`.
 
 ```sh
 curl http://127.0.0.1:8000/v1/completions -H 'Content-Type: application/json' \
