@@ -13,7 +13,8 @@ import transformers
 from tqdm import tqdm
 from transformers import AutoTokenizer
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT), str(ROOT / "validation")]
 from download_model import MODEL_ID, REVISION
 from scheduler import ContinuousScheduler
 from validate_paged_cache import LONG_PROMPT

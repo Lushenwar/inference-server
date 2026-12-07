@@ -16,7 +16,7 @@ The contiguous cache reserves its entire capacity up front. Its `reset()` sets t
 
 A cache's `length` advances only after all layers and the output projection complete. Paged appends reserve all needed blocks before writing; on an allocation or synchronous forward failure, newly reserved blocks are returned and the prior valid prefix remains usable. `reset()` returns all paged blocks to the allocator and drops their tensor storage. PyTorch may retain freed GPU memory in its own allocator reserve. Allocator ownership checks prevent a stale block ID from freeing another sequence's block after reuse.
 
-`forward_packed` concatenates the tokens of several sequences for shared embedding, projection, normalization, and MLP operations. Each sequence still uses its own RoPE positions, block table and causal attention; attention loops over sequences and gathers their blocks in PyTorch. Block reservations for the packed call are rolled back together if a synchronous failure occurs. This is a clear, runnable batching implementation, not a fused vLLM attention kernel.
+`forward_packed` concatenates the tokens of several sequences for shared embedding, projection, normalization, and MLP operations. RoPE is applied to the packed tokens using each token's own position. Each sequence's blocks are gathered from its block table (a Python loop), then padded into one batch for a single `scaled_dot_product_attention` call with a per-sequence causal mask; padded query rows are discarded. Block reservations for the packed call are rolled back together if a synchronous failure occurs. This is a clear, runnable batching implementation, not a fused vLLM attention kernel.
 
 `ContinuousScheduler` runs one worker in iterations: decode the current ready sequences, admit waiting requests, and prefill a bounded amount of prompt or recomputation work. On block exhaustion it evicts the youngest active request, releases its blocks, and retries. The request keeps its original priority and token history. When re-admitted, it rebuilds its cache through the token before the last emitted token; the last emitted token is then processed by decode, without being emitted twice. A request whose declared maximum cannot fit alone in the pool is rejected up front, even if it might have stopped early.
 
@@ -98,7 +98,7 @@ python server.py --device cuda --pool-backend pooled --attention-backend triton
 
 Install a CUDA-compatible Triton package if it is not already provided by the PyTorch environment. The pooled allocator reserves its entire KV tensor at startup, so it does not have the lazy allocator's memory-growth behavior. The Triton kernel handles causal prefill and decode, grouped-query attention, and fragmented page tables; it accumulates softmax in float32. For packed Triton forwards, rotary angles are computed once for all token positions and reused across layers, and the rotations are applied to the packed query and key tensors. The lazy and pooled PyTorch attention paths remain separate. The kernel is a correctness-oriented implementation rather than a tuned production kernel: cache writes and page-table metadata construction remain outside the kernel. The recorded numerical validation covers float32 on the specified device, not every dtype, context length, or GPU.
 
-Run `python validate_triton_attention.py --steps 50` and `python validate_triton_preemption.py` from this directory to repeat the real-model checks. See `METRICS.md` for the comparison protocol and measured results.
+Run `python validation/validate_triton_attention.py --steps 50` and `python validation/validate_triton_preemption.py` from the repository root to repeat the real-model checks. See `METRICS.md` for the comparison protocol and measured results.
 
 ## Verification and benchmarks
 
@@ -137,7 +137,7 @@ Each `--write-metrics` option updates its own milestone section while preserving
 - `paged_pool.py`: optional fixed-size KV allocator shared by the attention backends.
 - `triton_paged_attention.py`: Triton causal paged attention for packed queries.
 - `tests/test_triton_paged_attention.py`: pooled attention and integration tests.
-- `validate_triton_attention.py`, `validate_triton_preemption.py`: real-model validation.
+- `validation/validate_triton_attention.py`, `validation/validate_triton_preemption.py`: real-model validation.
 - `model.py`: RMSNorm, RoPE, attention, MLP and transformer forward pass.
 - `kv_cache.py`: fixed-capacity, single-sequence contiguous KV storage.
 - `paged_cache.py`: lazy block allocator and per-sequence block tables.
@@ -156,8 +156,8 @@ Each `--write-metrics` option updates its own milestone section while preserving
 - `tests/test_server.py`: completions payload, response and error tests.
 - `tests/test_http_streaming.py`: real loopback streaming, disconnect and concurrency tests.
 - `tests/test_reference.py`: real-model comparison against Hugging Face.
-- `validate_cache.py`: real-model cached versus uncached correctness checks.
-- `validate_paged_cache.py`: real-model paged versus contiguous correctness checks.
+- `validation/validate_cache.py`: real-model cached versus uncached correctness checks.
+- `validation/validate_paged_cache.py`: real-model paged versus contiguous correctness checks.
 - `benchmarks/benchmark_kv_cache.py`: paired decode benchmark and correctness runner.
 - `benchmarks/verify_paged_cache.py`: paged correctness and GPU-memory experiment.
 - `benchmarks/verify_scheduler.py`: mixed-request and forced-preemption validation.
@@ -168,5 +168,5 @@ Each `--write-metrics` option updates its own milestone section while preserving
 - `data/wikitext2-workload.md`: workload provenance and licensing caveat.
 - `artifacts/milestone4-*-trace.json`: recorded scheduling and token events.
 - `METRICS.md`: recorded results, hardware, settings and exact commands.
-- `verification.ipynb`: workspace GPU runtime check.
+- `validation/verification.ipynb`: workspace GPU runtime check.
 - `models/`: downloaded weights and tokenizer files, not source code.

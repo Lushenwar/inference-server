@@ -19,7 +19,8 @@ import transformers
 from tqdm import trange
 from transformers import AutoTokenizer
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT), str(ROOT / "validation")]
 from download_model import MODEL_ID, REVISION
 from validate_cache import PROMPTS, validate_cache
 from weights import load_model

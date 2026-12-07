@@ -292,8 +292,8 @@ On the L4 environment, the final `python -m pytest tests -q` run reported 90 pas
 Run from the repository root:
 
 ```sh
-python validate_triton_attention.py --steps 50
-python validate_triton_preemption.py
+python validation/validate_triton_attention.py --steps 50
+python validation/validate_triton_preemption.py
 ```
 
 # Milestone 7 pooled attention serving comparison
@@ -510,7 +510,7 @@ python benchmarks/serving_benchmark.py run --backend packed-rope --url http://12
 Run from the repository root:
 
 ```sh
-python validate_triton_attention.py --steps 50
-python validate_triton_preemption.py
+python validation/validate_triton_attention.py --steps 50
+python validation/validate_triton_preemption.py
 python -m pytest tests -q
 ```

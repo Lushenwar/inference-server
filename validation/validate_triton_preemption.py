@@ -1,11 +1,14 @@
 """Check real-model recompute preemption against independent greedy decoding."""
 import argparse
 import asyncio
+import sys
+from pathlib import Path
 
 import torch
 from tqdm import tqdm
 from transformers import AutoTokenizer
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scheduler import ContinuousScheduler
 from weights import load_model
 

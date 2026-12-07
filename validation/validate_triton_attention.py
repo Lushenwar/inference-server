@@ -1,14 +1,17 @@
 """Validate pooled Triton attention against pooled PyTorch on real Qwen inputs.
 
-Run from the repository root: python validate_triton_attention.py --steps 50
+Run from the repository root: python validation/validate_triton_attention.py --steps 50
 """
 import argparse
 import asyncio
+import sys
+from pathlib import Path
 
 import torch
 from tqdm import trange
 from transformers import AutoTokenizer
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from validate_paged_cache import PAGED_PROMPTS
 from validate_cache import TOLERANCE
 from weights import load_model
