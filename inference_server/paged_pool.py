@@ -3,7 +3,7 @@ import heapq
 
 import torch
 
-from paged_cache import BLOCK_SIZE, BlockAllocator, OutOfBlocks
+from inference_server.paged_cache import BLOCK_SIZE, BlockAllocator, OutOfBlocks
 
 
 class PooledBlockAllocator(BlockAllocator):

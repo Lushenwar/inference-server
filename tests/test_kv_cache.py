@@ -6,7 +6,7 @@ import pytest
 import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from model import QwenForCausalLM
+from inference_server.model import QwenForCausalLM
 
 
 def make_tiny_model():

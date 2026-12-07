@@ -20,8 +20,8 @@ from torch.profiler import ProfilerActivity, profile, record_function
 from tqdm import tqdm
 from transformers import AutoTokenizer
 
-from scheduler import ContinuousScheduler
-from weights import load_model
+from inference_server.scheduler import ContinuousScheduler
+from inference_server.weights import load_model
 
 MODEL_ID = 'Qwen/Qwen2.5-0.5B'
 REVISION = '060db6499f32faf8b98477b0a26969ef7d8b9987'

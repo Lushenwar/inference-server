@@ -22,8 +22,8 @@ from transformers import AutoModelForCausalLM, AutoTokenizer, StoppingCriteria, 
 from transformers.generation.streamers import BaseStreamer
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from download_model import MODEL_ID, REVISION
-from incremental_decoder import IncrementalDecoder
+from inference_server.download_model import MODEL_ID, REVISION
+from inference_server.incremental_decoder import IncrementalDecoder
 
 LOGGER = logging.getLogger(__name__)
 

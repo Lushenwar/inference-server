@@ -26,7 +26,7 @@ Packed RoPE computes rotary angles once per batch instead of once per sequence p
 ## Architecture
 
 ```
-model.safetensors
+model.safetensors              (all modules below live in inference_server/)
       │
       ▼
 weights.py ─────────── strict safetensors loader (bf16 → fp32, exact names and shapes)
@@ -53,12 +53,12 @@ Install PyTorch for your machine first, then:
 
 ```sh
 python -m pip install -r requirements.txt
-python download_model.py                  # pinned Qwen/Qwen2.5-0.5B revision
-python -m pytest tests -q                 # CUDA-only tests skip on CPU
-python server.py --device cuda            # or --device cpu; listens on 127.0.0.1:8000
+python -m inference_server.download_model   # pinned Qwen/Qwen2.5-0.5B revision
+python -m pytest tests -q                    # CUDA-only tests skip on CPU
+python -m inference_server.server --device cuda   # or --device cpu; listens on 127.0.0.1:8000
 ```
 
-Optional Triton backend: `python server.py --device cuda --pool-backend pooled --attention-backend triton`.
+Optional Triton backend: `python -m inference_server.server --device cuda --pool-backend pooled --attention-backend triton`.
 
 ```sh
 curl http://127.0.0.1:8000/v1/completions -H 'Content-Type: application/json' \
@@ -67,10 +67,12 @@ curl http://127.0.0.1:8000/v1/completions -H 'Content-Type: application/json' \
 
 ## Files
 
-- `model.py`, `weights.py`: forward pass and strict checkpoint loader.
-- `kv_cache.py`, `paged_cache.py`, `paged_pool.py`: contiguous cache, lazy paged cache, fixed pool.
-- `triton_paged_attention.py`: Triton causal paged attention for packed queries.
-- `scheduler.py`, `server_worker.py`, `server.py`: batching scheduler, worker thread, HTTP API.
+- `inference_server/`: the server itself.
+  - `model.py`, `weights.py`: forward pass and strict checkpoint loader.
+  - `kv_cache.py`, `paged_cache.py`, `paged_pool.py`: contiguous cache, lazy paged cache, fixed pool.
+  - `triton_paged_attention.py`: Triton causal paged attention for packed queries.
+  - `scheduler.py`, `server_worker.py`, `server.py`: batching scheduler, worker thread, HTTP API.
+  - `download_model.py`, `incremental_decoder.py`: pinned model download, streaming token decoding.
 - `tests/`: unit tests, plus `tests/test_reference.py` for the real-model comparison against Hugging Face.
 - `validation/`: real-model checks of the cached, paged and Triton paths.
 - `benchmarks/serving_benchmark.py`, `benchmarks/hf_reference_server.py`: serving benchmark and HF baseline server.

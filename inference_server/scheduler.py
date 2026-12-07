@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 
 import torch
 
-from paged_cache import BLOCK_SIZE, OutOfBlocks
+from inference_server.paged_cache import BLOCK_SIZE, OutOfBlocks
 
 
 @dataclass

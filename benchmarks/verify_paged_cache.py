@@ -15,10 +15,10 @@ from transformers import AutoTokenizer
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "validation")]
-from download_model import MODEL_ID, REVISION
-from paged_cache import BLOCK_SIZE
+from inference_server.download_model import MODEL_ID, REVISION
+from inference_server.paged_cache import BLOCK_SIZE
 from validate_paged_cache import LONG_PROMPT, validate_paged_cache
-from weights import load_model
+from inference_server.weights import load_model
 
 MODEL_DIR = Path("models/Qwen2.5-0.5B")
 MEMORY_POINTS = (0, 1, 15, 16, 17, 31, 32, 33, 48)

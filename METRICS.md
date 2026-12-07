@@ -229,12 +229,12 @@ python benchmarks/serving_benchmark.py run --backend hf-generate --url http://12
 - Raw traces and per-repetition durations: `artifacts/milestone6-handwritten-traces.json`.
 - Gold reference server command: `python benchmarks/hf_reference_server.py --model-dir models/Qwen2.5-0.5B --device cuda --host 127.0.0.1 --port 8001`.
 - Gold generation command: `python benchmarks/serving_benchmark.py gold --url http://127.0.0.1:8001 --workload data/wikitext2-qwen-128.jsonl --requests 64 --max-tokens 32 --output artifacts/milestone6-hf-gold.json --server-command 'python benchmarks/hf_reference_server.py --model-dir models/Qwen2.5-0.5B --device cuda --host 127.0.0.1 --port 8001'`.
-- Measured server command: `python server.py --device cuda --host 127.0.0.1 --port 8000 --pool-blocks 640 --max-active 64 --max-output-tokens 32`.
+- Measured server command: `python -m inference_server.server --device cuda --host 127.0.0.1 --port 8000 --pool-blocks 640 --max-active 64 --max-output-tokens 32`.
 
 Run from the repository root:
 
 ```sh
-python benchmarks/serving_benchmark.py run --backend handwritten --url http://127.0.0.1:8000 --workload data/wikitext2-qwen-128.jsonl --gold artifacts/milestone6-hf-gold.json --requests 64 --max-tokens 32 --concurrency 1 8 32 64 --repeats 3 --warmups 4 --output artifacts/milestone6-handwritten-traces.json --server-versions 'PyTorch 2.11.0+cu128, Transformers 4.51.3 tokenizer, FastAPI 0.115.12, Uvicorn 0.34.3; prefill budget 256, chunk 32' --server-command 'python server.py --device cuda --host 127.0.0.1 --port 8000 --pool-blocks 640 --max-active 64 --max-output-tokens 32' --write-metrics
+python benchmarks/serving_benchmark.py run --backend handwritten --url http://127.0.0.1:8000 --workload data/wikitext2-qwen-128.jsonl --gold artifacts/milestone6-hf-gold.json --requests 64 --max-tokens 32 --concurrency 1 8 32 64 --repeats 3 --warmups 4 --output artifacts/milestone6-handwritten-traces.json --server-versions 'PyTorch 2.11.0+cu128, Transformers 4.51.3 tokenizer, FastAPI 0.115.12, Uvicorn 0.34.3; prefill budget 256, chunk 32' --server-command 'python -m inference_server.server --device cuda --host 127.0.0.1 --port 8000 --pool-blocks 640 --max-active 64 --max-output-tokens 32' --write-metrics
 ```
 
 # Milestone 6 serving benchmark (vllm)

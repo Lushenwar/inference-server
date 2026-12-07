@@ -18,8 +18,8 @@ from tqdm import trange
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from download_model import MODEL_ID, REVISION
-from weights import load_model
+from inference_server.download_model import MODEL_ID, REVISION
+from inference_server.weights import load_model
 
 PROMPT = "Explain in simple terms how a computer stores information."
 MODEL_DIR = Path("models/Qwen2.5-0.5B")

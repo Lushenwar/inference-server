@@ -7,10 +7,10 @@ import pytest
 import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from paged_cache import PagedKVCache
-from paged_pool import PooledBlockAllocator
+from inference_server.paged_cache import PagedKVCache
+from inference_server.paged_pool import PooledBlockAllocator
 from test_kv_cache import make_tiny_model
-from scheduler import ContinuousScheduler
+from inference_server.scheduler import ContinuousScheduler
 from test_server import tiny_model, tokenizer
 
 cuda = pytest.mark.skipif(not torch.cuda.is_available(), reason="CUDA required")
@@ -28,7 +28,7 @@ def reference(q, k, v, old_length):
 
 @cuda
 def test_fragmented_packed_attention_boundaries_and_gqa():
-    from triton_paged_attention import paged_attention
+    from inference_server.triton_paged_attention import paged_attention
     torch.manual_seed(17)
     pool = PooledBlockAllocator(1, 2, 128, 20, device='cuda', dtype=torch.float32, attention_backend='triton')
     # Interleave reservations so the first sequence has a noncontiguous table.
@@ -63,7 +63,7 @@ def test_fragmented_packed_attention_boundaries_and_gqa():
 @cuda
 @pytest.mark.parametrize('length', [1, 15, 16, 17, 31, 32, 33, 65])
 def test_prefill_causal_boundaries(length):
-    from triton_paged_attention import paged_attention
+    from inference_server.triton_paged_attention import paged_attention
     torch.manual_seed(length)
     pool = PooledBlockAllocator(1, 2, 32, 5, device='cuda', dtype=torch.float32, attention_backend='triton')
     cache = PagedKVCache(pool, 80)
@@ -143,7 +143,7 @@ def test_single_sequence_triton_matches_pooled_torch():
 def test_pooled_server_token_telemetry(tiny_model, tokenizer, backend):
     import json
     from fastapi.testclient import TestClient
-    from server import ServerSettings, create_app
+    from inference_server.server import ServerSettings, create_app
     model = tiny_model.cuda()
     settings = ServerSettings(pool_blocks=4, pool_backend='pooled', attention_backend=backend)
     prompt = 'Hello, café!'
