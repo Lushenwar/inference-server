@@ -1,6 +1,6 @@
 # Qwen inference server from scratch
 
-**Status: v1 complete, results below. v2 (bf16, batched attention, Poisson-arrival benchmarks) is in progress.**
+**Status: v1 complete, results below. v2 is in progress: batched attention and the fixed-pool default are done and reach 382 tok/s at c=64 on an L4 (v1: 40); bf16 and Poisson-arrival benchmarks are next.**
 
 A from-scratch LLM inference server for Qwen2.5-0.5B: a hand-written PyTorch forward pass, contiguous and paged KV caches, a continuous-batching scheduler with preemption, a Triton paged-attention kernel, and an OpenAI-compatible streaming completions endpoint. No Hugging Face model classes are used in the model or loader; Hugging Face provides only the tokenizer and an independent correctness reference. Every benchmark checks generated token IDs against that reference before timing anything.
 
@@ -19,9 +19,12 @@ All runs: NVIDIA L4, fp32, greedy decoding. Full settings, raw traces and exact 
 | This server: fixed pool, PyTorch attention | 22.2 | 35.0 | 38.0 | 38.1 |
 | This server: fixed pool, Triton attention | 25.6 | 59.4 | 72.4 | 73.9 |
 | This server: Triton + packed RoPE | | 132.3 | | |
+| v2: fixed pool (default), batched PyTorch attention | 25.1 | 135.6 | 348.1 | 381.8 |
 | vLLM 0.10.2 (same model, fp32) | 32.0 | 256.1 | 461.8 | 383.6 |
 
-Packed RoPE computes rotary angles once per batch instead of once per sequence per layer. It was measured at c=8 only, against a same-day Triton baseline of 61.0 tok/s; a repeat gave 136.2 vs 58.7. At c=8, vLLM is still about 2× faster than packed RoPE. The main remaining gap is that attention loops over sequences in Python (see limitations).
+Packed RoPE computes rotary angles once per batch instead of once per sequence per layer. It was measured at c=8 only, against a same-day Triton baseline of 61.0 tok/s; a repeat gave 136.2 vs 58.7. At c=8, vLLM is still about 2× faster than packed RoPE.
+
+The v2 row runs one padded, masked attention call per layer and reads every sequence's KV blocks from the fixed pool in one indexed gather, instead of looping over sequences in Python. It removed the ~40 tok/s plateau. It passed the same token-ID correctness gate, and all 2,304 timed requests matched. Median time to first token at c=64 is 1.76 s (v2 trace: `artifacts/v2-pooled-default-traces.json`, run with `modal run benchmarks/modal_bench.py`).
 
 ## Architecture
 
@@ -87,8 +90,8 @@ This is v1. A v2 rebuild addresses what v1's benchmarks showed:
 
 <!-- v2 is public at [batched-llm-inference](https://github.com/Lushenwar/batched-llm-inference). -->
 
-- **Attention loops over sequences in Python.** Packed batches share the projections and MLP, but attention runs one sequence at a time, so throughput levels off around 40 tok/s on an L4 at 32 concurrent requests, while vLLM reaches 462. The PyTorch path now runs one padded, masked attention call per layer (checked against the per-sequence path on CPU; not yet benchmarked on GPU).
-- **KV blocks are created when needed by default.** v2 creates one fixed pool at startup and never grows it.
+- **Attention looped over sequences in Python.** In v1, attention ran one sequence at a time, so throughput levelled off around 40 tok/s on an L4. Fixed in v2: one batched attention call per layer, 382 tok/s at c=64 (vLLM: 384 at c=64, 462 at c=32).
+- **KV blocks were created when needed by default.** Fixed in v2: the server creates one fixed pool at startup (`--pool-backend lazy` restores the old allocator).
 - **Everything runs in fp32, benchmarks included.** v2 benchmarks in bf16 and keeps fp32 for correctness tests.
 - **The baseline was serial HF `generate` under closed-loop load.** v2 compares against naive static batching under Poisson arrivals, and benchmarks v1 with the same client.
 

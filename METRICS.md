@@ -514,3 +514,25 @@ python validation/validate_triton_attention.py --steps 50
 python validation/validate_triton_preemption.py
 python -m pytest tests -q
 ```
+
+# v2 fixed-pool default with batched PyTorch attention
+
+- Hardware: NVIDIA L4 on Modal; NVIDIA driver 620.70.06; PyTorch 2.11.0+cu128, Triton 3.6.0; float32, greedy.
+- Same workload, gold reference and client settings as the Milestone 6 serving benchmark: 64 prompts of 128 tokens, up to 32 new tokens, 3 repeats, 4 warm-ups. The token-ID correctness gate passed and all 2,304 timed requests matched the reference.
+- Code: fixed pool as the server default; one padded, masked `scaled_dot_product_attention` call per layer; one indexed KV write and gather per layer.
+- Raw trace: `artifacts/v2-pooled-default-traces.json`.
+
+| Concurrency | Throughput (tok/s, median) | TTFT p50 (ms) | ITL p50 (ms) |
+| ---: | ---: | ---: | ---: |
+| 1 | 25.1 | 149 | 35.9 |
+| 8 | 135.6 | 385 | 41.5 |
+| 32 | 348.1 | 489 | 56.0 |
+| 64 | 381.8 | 1760 | 84.5 |
+
+Run from the repository root (requires a Modal account):
+
+```sh
+modal run benchmarks/modal_bench.py
+```
+
+Server command used inside the container: `python -m inference_server.server --device cuda --host 127.0.0.1 --port 8000 --pool-blocks 640 --max-active 64 --max-output-tokens 32`.
