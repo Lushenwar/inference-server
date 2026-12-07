@@ -16,8 +16,10 @@ class PooledBlockAllocator(BlockAllocator):
             raise ValueError("Triton attention requires a CUDA device")
         super().__init__(num_layers, num_kv_heads, head_dim, max_blocks, device=device, dtype=dtype)
         shape = (num_layers, max_blocks, num_kv_heads, BLOCK_SIZE, head_dim)
-        self.keys = torch.empty(shape, device=self.device, dtype=dtype)
-        self.values = torch.empty(shape, device=self.device, dtype=dtype)
+        # Zeros, not empty: batched attention reads whole blocks and masks the unused
+        # tail, and uninitialized NaNs would survive masking (0 * NaN = NaN).
+        self.keys = torch.zeros(shape, device=self.device, dtype=dtype)
+        self.values = torch.zeros(shape, device=self.device, dtype=dtype)
         self.device = self.keys.device
         self.attention_backend = attention_backend
 

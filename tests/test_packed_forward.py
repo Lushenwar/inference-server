@@ -84,10 +84,11 @@ def test_duplicate_cache_is_rejected_before_allocation():
     assert cache.length == 0 and pool.allocated_blocks == 0
 
 
-def test_mixed_prefill_and_decode_batch_matches_individual_forwards():
+@pytest.mark.parametrize("pool_backend", ["lazy", "pooled"])
+def test_mixed_prefill_and_decode_batch_matches_individual_forwards(pool_backend):
     """Padding must not leak: a 1-token decode, a fresh prefill and a mid-sequence chunk share one call."""
     model = make_tiny_model()
-    pool = model.create_paged_allocator(max_blocks=8)
+    pool = model.create_paged_allocator(max_blocks=8, pool_backend=pool_backend)
     caches = [model.create_paged_cache(pool, capacity=24) for _ in range(3)]
     history = [torch.arange(1, 20), torch.tensor([], dtype=torch.long), torch.tensor([7, 8, 9])]
     chunks = [torch.tensor([20]), torch.arange(20, 31), torch.tensor([10, 11, 12, 13])]
