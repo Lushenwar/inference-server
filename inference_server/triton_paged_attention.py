@@ -48,12 +48,23 @@ def _paged_attention(Q, K, V, TABLE, SEQ, POS, OUT,
     tl.store(OUT + token * H * D + head * D + d, acc / denominator, d < D)
 
 
-def paged_attention(q, segments, layer_index):
+def packed_metadata(segments, device):
+    """Block tables, token-to-sequence map and positions; constant for every layer of one call."""
+    width = max(len(cache.block_table) for _, cache in segments)
+    tables = [cache.block_table + [-1] * (width - len(cache.block_table)) for _, cache in segments]
+    sequence = [i for i, (n, _) in enumerate(segments) for _ in range(n)]
+    positions = [cache.length + i for n, cache in segments for i in range(n)]
+    as_int = lambda values: torch.tensor(values, dtype=torch.int32, device=device)
+    return as_int(tables), as_int(sequence), as_int(positions), width
+
+
+def paged_attention(q, segments, layer_index, metadata=None):
     """Attend packed q [tokens, query heads, head dim] to reserved KV segments.
 
     segments contains (query length, cache). Each cache must have an active
     append with all layer K/V already written; ``cache.length`` is its old
-    prefix length and query i may see keys through old length + i.
+    prefix length and query i may see keys through old length + i. ``metadata``
+    is ``packed_metadata(segments, q.device)``; pass it to avoid rebuilding it per layer.
     """
     if q.ndim != 3 or not q.is_cuda or not q.is_contiguous():
         raise ValueError("q must be contiguous CUDA [tokens, heads, head_dim]")
@@ -66,13 +77,7 @@ def paged_attention(q, segments, layer_index):
         raise ValueError("query heads or dimension do not match pool")
     if q.dtype != pool.dtype or q.device != pool.device:
         raise ValueError("query dtype and device must match the pool")
-    width = max(len(cache.block_table) for _, cache in segments)
-    tables = [cache.block_table + [-1] * (width - len(cache.block_table)) for _, cache in segments]
-    sequence = [i for i, (n, _) in enumerate(segments) for _ in range(n)]
-    positions = [cache.length + i for n, cache in segments for i in range(n)]
-    table = torch.tensor(tables, dtype=torch.int32, device=q.device)
-    seq = torch.tensor(sequence, dtype=torch.int32, device=q.device)
-    pos = torch.tensor(positions, dtype=torch.int32, device=q.device)
+    table, seq, pos, width = metadata if metadata is not None else packed_metadata(segments, q.device)
     out = torch.empty_like(q)
     _paged_attention[(q.shape[0], q.shape[1])](
         q, pool.keys, pool.values, table, seq, pos, out,

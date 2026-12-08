@@ -1,6 +1,7 @@
 """Run the serving benchmark against the default (pooled) server on a Modal L4.
 
 Run from the repository root: modal run benchmarks/modal_bench.py [--attention triton]
+GPU test suite: modal run benchmarks/modal_bench.py::tests
 Writes artifacts/v2-pooled-default[-triton]-traces.json and prints throughput next to v1.
 """
 import json
@@ -41,20 +42,13 @@ def _tail(path, lines=60):
     return "\n".join(Path(path).read_text(errors="replace").splitlines()[-lines:])
 
 
-@app.function(gpu="L4", timeout=3600, volumes={CACHE: volume})
-def bench(attention="torch"):
+def _prepare_repo():
+    """cd into the repo and link the cached weights (downloaded once into the volume)."""
     import os
-    import shlex
-    import socket
-    import subprocess
     import sys
-    import time
 
-    import torch
-    import triton
     from huggingface_hub import snapshot_download
 
-    backend, output, server_command = _run_config(attention)
     os.chdir(REPO)
     sys.path.insert(0, REPO)
     from inference_server.download_model import ALLOW_PATTERNS, MODEL_ID, REVISION
@@ -68,6 +62,40 @@ def bench(attention="torch"):
     link = Path("models/Qwen2.5-0.5B")
     if not link.exists():
         link.symlink_to(weights, target_is_directory=True)
+
+
+@app.function(gpu="L4", timeout=1800, volumes={CACHE: volume})
+def run_tests():
+    import subprocess
+    import sys
+
+    _prepare_repo()
+    result = subprocess.run([sys.executable, "-m", "pytest", "tests", "-q", "-rs"],
+                            capture_output=True, text=True)
+    return result.returncode, result.stdout[-6000:] + result.stderr[-2000:]
+
+
+@app.local_entrypoint()
+def tests():
+    code, output = run_tests.remote()
+    print(output)
+    if code:
+        raise SystemExit(f"GPU tests failed with exit code {code}")
+
+
+@app.function(gpu="L4", timeout=3600, volumes={CACHE: volume})
+def bench(attention="torch"):
+    import shlex
+    import socket
+    import subprocess
+    import sys
+    import time
+
+    import torch
+    import triton
+
+    backend, output, server_command = _run_config(attention)
+    _prepare_repo()
 
     log_path = "/tmp/server.log"
     log = open(log_path, "w")
