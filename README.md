@@ -1,6 +1,6 @@
 # Qwen inference server from scratch
 
-**Status: v1 complete, results below. v2 is in progress: batched attention and the fixed-pool default are done and reach 382 tok/s at c=64 on an L4 (v1: 40); bf16 and Poisson-arrival benchmarks are next.**
+**Status: v1 complete, results below. v2 is in progress: batched attention, the fixed-pool default and batched Triton cache writes are done: 560 tok/s at c=64 on an L4 with Triton attention, 382 with PyTorch attention (v1: 40). bf16 and Poisson-arrival benchmarks are next.**
 
 A from-scratch LLM inference server for Qwen2.5-0.5B: a hand-written PyTorch forward pass, contiguous and paged KV caches, a continuous-batching scheduler with preemption, a Triton paged-attention kernel, and an OpenAI-compatible streaming completions endpoint. No Hugging Face model classes are used in the model or loader; Hugging Face provides only the tokenizer and an independent correctness reference. Every benchmark checks generated token IDs against that reference before timing anything.
 
@@ -20,14 +20,14 @@ All runs: NVIDIA L4, fp32, greedy decoding. Full settings, raw traces and exact 
 | This server: fixed pool, Triton attention | 25.6 | 59.4 | 72.4 | 73.9 |
 | This server: Triton + packed RoPE | | 132.3 | | |
 | v2: fixed pool (default), batched PyTorch attention | 25.1 | 135.6 | 348.1 | 381.8 |
-| v2: fixed pool, Triton attention | 31.5 | 138.9 | 255.0 | 274.0 |
+| v2: fixed pool, Triton attention | 32.3 | 188.6 | 485.0 | 559.9 |
 | vLLM 0.10.2 (same model, fp32) | 32.0 | 256.1 | 461.8 | 383.6 |
 
 Packed RoPE computes rotary angles once per batch instead of once per sequence per layer. It was measured at c=8 only, against a same-day Triton baseline of 61.0 tok/s; a repeat gave 136.2 vs 58.7. At c=8, vLLM is still about 2× faster than packed RoPE.
 
 The v2 row runs one padded, masked attention call per layer and reads every sequence's KV blocks from the fixed pool in one indexed gather, instead of looping over sequences in Python. It removed the ~40 tok/s plateau. It passed the same token-ID correctness gate, and all 2,304 timed requests matched. Median time to first token at c=64 is 1.76 s (v2 trace: `artifacts/v2-pooled-default-traces.json`, run with `modal run benchmarks/modal_bench.py`).
 
-The Triton kernel is now faster only at c=1 (31.5 vs 25.1); at c=32 and above the batched PyTorch path wins (348 vs 255). The Triton path still writes each sequence's new K/V into the pool with a per-sequence Python loop every layer, which the PyTorch path no longer does (trace: `artifacts/v2-triton-before-write-fix-traces.json`, `modal run benchmarks/modal_bench.py --attention triton`).
+The v2 Triton row writes every sequence's new K/V into the pool with one indexed write per layer and builds the kernel's block tables once per batch. Before that change, Triton wrote K/V with a per-sequence Python loop every layer and reached only 255 / 274 tok/s at c=32 / 64, behind PyTorch. Median time between tokens at c=32 is 38 ms with Triton vs 56 ms with PyTorch. Against the vLLM row (measured earlier on the same L4 and workload, not rerun), Triton is ahead at c=32 and c=64 and behind at c=1 and c=8 (traces: `artifacts/v2-pooled-default-triton-traces.json`, and `artifacts/v2-triton-before-write-fix-traces.json` for the earlier run; command `modal run benchmarks/modal_bench.py --attention triton`).
 
 ## Architecture
 

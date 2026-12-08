@@ -539,7 +539,18 @@ Server command used inside the container: `python -m inference_server.server --d
 
 ## v2 Triton attention (same settings)
 
-Same hardware, versions, workload and correctness gate as above, with `--attention-backend triton` added to the server command. The correctness gate passed and all 2,304 timed requests matched the reference. Raw trace: `artifacts/v2-triton-before-write-fix-traces.json`.
+Same hardware, versions, workload and correctness gate as above, with `--attention-backend triton` added to the server command. Both runs passed the correctness gate and all 2,304 timed requests matched the reference in each.
+
+Current code (indexed K/V write, kernel metadata built once per packed call). Raw trace: `artifacts/v2-pooled-default-triton-traces.json`.
+
+| Concurrency | Throughput (tok/s, median) | TTFT p50 (ms) | ITL p50 (ms) |
+| ---: | ---: | ---: | ---: |
+| 1 | 32.3 | 114 | 27.1 |
+| 8 | 188.6 | 288 | 30.0 |
+| 32 | 485.0 | 360 | 37.9 |
+| 64 | 559.9 | 1346 | 47.9 |
+
+Earlier run, before that change (per-sequence Python K/V write and per-layer metadata). Raw trace: `artifacts/v2-triton-before-write-fix-traces.json`.
 
 | Concurrency | Throughput (tok/s, median) | TTFT p50 (ms) | ITL p50 (ms) |
 | ---: | ---: | ---: | ---: |
@@ -550,4 +561,5 @@ Same hardware, versions, workload and correctness gate as above, with `--attenti
 
 ```sh
 modal run benchmarks/modal_bench.py --attention triton
+modal run benchmarks/modal_bench.py --tests   # full test suite on the L4: 93 passed
 ```
