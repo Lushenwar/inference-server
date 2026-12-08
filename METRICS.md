@@ -588,3 +588,27 @@ bf16 throughput is within 2% of fp32 at every concurrency. At c=64 one decode st
 python benchmarks/gold_margins.py --output artifacts/milestone6-hf-gold-margins.json
 modal run benchmarks/modal_bench.py --attention triton --dtype bfloat16
 ```
+
+## v2 one forward per scheduler step (Triton attention, fp32)
+
+Each scheduler step used to run a decode forward and then a prefill forward. It now runs both in one `forward_packed` call. Same hardware, versions, workload, server command and exact correctness gate as the Triton runs above; the gate passed and all 768 timed requests matched the reference. Raw trace: `artifacts/v2-pooled-default-triton-traces.json`. The previous Triton trace (two forwards per step) is `artifacts/v2-triton-two-forwards-traces.json`.
+
+| Concurrency | Throughput (tok/s, median) | TTFT p50 (ms) | TTFT p99 (ms) | ITL p50 (ms) | ITL p99 (ms) |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 33.0 | 116 | 128 | 27.4 | 30.4 |
+| 8 | 225.1 | 165 | 198 | 30.6 | 37.1 |
+| 32 | 606.7 | 246 | 778 | 37.4 | 50.7 |
+| 64 | 690.1 | 895 | 1653 | 45.6 | 52.9 |
+
+Two forwards per step, for comparison: 32.3 / 188.6 / 485.0 / 559.9 tok/s; TTFT p99 228 / 301 / 1061 / 2567 ms; ITL p99 41.3 / 60.5 / 74.8 / 96.0 ms.
+
+### Profile behind the change
+
+`benchmarks/profile_decode.py` on the L4 at c=64, Triton attention (`modal run benchmarks/modal_bench.py --run "python benchmarks/profile_decode.py"`):
+
+| Forward | fp32 wall (ms) | fp32 GPU kernel time (ms) | bf16 wall (ms) | bf16 GPU kernel time (ms) | Kernel launches |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Decode, 64 sequences | 32.3 | 14.0 | 34.6 | 7.9 | ~1,060 |
+| Prefill, 256 tokens | 33.2 | 23.0 | 33.7 | 8.6 | ~1,060 |
+
+Scheduler replay of the benchmark's closed loop without HTTP (fp32): two forwards per step took 75 ms per step (39 ms decode forward, 30 ms prefill forward, 3 ms scheduler) and produced 784 output tok/s; one forward per step takes 46 ms and produces 1,218 tok/s. Through HTTP the same configuration reaches 690 tok/s, so serving and streaming now cost a large share of each step.
