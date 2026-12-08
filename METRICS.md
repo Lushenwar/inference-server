@@ -611,4 +611,42 @@ Two forwards per step, for comparison: 32.3 / 188.6 / 485.0 / 559.9 tok/s; TTFT 
 | Decode, 64 sequences | 32.3 | 14.0 | 34.6 | 7.9 | ~1,060 |
 | Prefill, 256 tokens | 33.2 | 23.0 | 33.7 | 8.6 | ~1,060 |
 
-Scheduler replay of the benchmark's closed loop without HTTP (fp32): two forwards per step took 75 ms per step (39 ms decode forward, 30 ms prefill forward, 3 ms scheduler) and produced 784 output tok/s; one forward per step takes 46 ms and produces 1,218 tok/s. Through HTTP the same configuration reaches 690 tok/s, so serving and streaming now cost a large share of each step.
+Scheduler replay of the benchmark's closed loop without HTTP (fp32): two forwards per step took 75 ms per step (39 ms decode forward, 30 ms prefill forward, 3 ms scheduler) and produced 784 output tok/s; one forward per step takes 46 ms and produces 1,218 tok/s. Through HTTP the same configuration reaches 690 tok/s. That replay refills slots forever, unlike the benchmark; see the next section for the like-for-like comparison.
+
+## v2 HTTP path: event hand-off, prefill budget, client keep-alive (Triton attention, fp32)
+
+Same hardware, versions, workload and exact correctness gate as above; every run passed the gate and all 768 timed requests matched. The worker now hands each step's token events to the HTTP thread in one thread-safe call instead of one per event (`post_all` in `inference_server/server_worker.py`). The previous trace (one call per event) is `artifacts/v2-triton-per-event-delivery-traces.json`.
+
+| Run | c=1 | c=8 | c=32 | c=64 | c=64 TTFT p99 (ms) | c=64 ITL p99 (ms) | Trace |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| One call per event (previous) | 33.0 | 225.1 | 606.7 | 690.1 | 1653 | 52.9 | `v2-triton-per-event-delivery-traces.json` |
+| One call per step (default) | 32.5 | 224.0 | 595.1 | 699.0 | 1641 | 53.9 | `v2-pooled-default-triton-traces.json` |
+| One call per step, `--prefill-token-budget 1024` | 33.6 | 232.1 | 612.8 | 740.7 | 1376 | 137.9 | `v2-pooled-default-triton-prefill1024-traces.json` |
+| One call per step, client `--no-keepalive` | 33.1 | 234.5 | 625.4 | 706.0 | 1607 | 55.3 | `v2-pooled-default-triton-no-keepalive-traces.json` |
+
+Throughput is output tok/s, median of 3 repetitions. The three new runs ran at the same time on separate L4s; earlier profiling saw ~10% step-time differences between L4 instances, so differences of a few percent are within noise. ITL p99 with budget 1024 at c=32 is 88.6 ms (vs 53.4 ms).
+
+### Profile
+
+Burst replay without HTTP (`profile_decode.py --skip-kernels --prefill-budget 256 512 1024 2048`, c=64, 64 prompts submitted at once, run until all finish):
+
+| Prefill budget | Steps | Steps with prefill | Mean step (ms) | Elapsed (s) | Output tok/s |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 256 | 63 | 32 | 37.9 | 2.39 | 859 |
+| 512 | 47 | 16 | 43.8 | 2.06 | 995 |
+| 1024 | 39 | 8 | 51.6 | 2.01 | 1,018 |
+| 2048 | 35 | 4 | 55.5 | 1.94 | 1,054 |
+
+The steady replay (slots refilled forever, budget 256) gives 1,282 tok/s on the same run.
+
+`benchmarks/profile_http.py` runs the server in-process with `scheduler.step` timed while the benchmark (c=64 only) runs, and cuts each repetition out of the step log by the client's timestamps (both use CLOCK_MONOTONIC). With one call per event, a 2.93 s repetition held 66 steps of 38.7 ms (2.55 s), ~0.2 s of idle time between steps and ~0.16 s before the first step. With one call per step the idle time fell to ~15 ms. Steps under HTTP are about as fast as in the replay (38.7 vs 37.9 ms), so the scheduler thread is not being slowed by the HTTP thread. The server process used 0.88 CPU cores.
+
+Request arrival, seconds after the first request was sent, at the 1st / 32nd / 64th request:
+
+| Repetition | Client sent | Server received | Worker submitted |
+| --- | --- | --- | --- |
+| 0 (new connections) | 0.000 / 0.014 / 0.031 | 0.032 / 0.085 / 0.132 | 0.033 / 0.107 / 0.155 |
+| 1 (reused connections) | 0.000 / 0.063 / 0.134 | 0.137 / 0.593 / 0.799 | 0.140 / 0.607 / 0.824 |
+
+The same spread appears with a no-op ASGI server and no model (httpx 0.28.1, httpcore 1.0.9, uvicorn 0.40.0): reused keep-alive connections delivered 64 requests over 1.4–3.1 s, new connections in about 0.1 s. Tokenizing on the event loop instead of in a thread, and `sys.setswitchinterval(0.001)`, made no difference.
+

@@ -20,11 +20,7 @@ class ClientChannel:
         self.closed_event = threading.Event()
 
     def post(self, event):
-        try:
-            self.loop.call_soon_threadsafe(self._deliver, event)
-        except RuntimeError:
-            # The loop can already be closed while the worker is stopping.
-            self.worker.cancel(self.request_id)
+        post_all([(self, event)])
 
     def _deliver(self, event):
         if self.closed or self.failed:
@@ -44,6 +40,25 @@ class ClientChannel:
             self.closed = True
             self.closed_event.set()
             self.worker.cancel(self.request_id)
+
+
+def _deliver_all(posts):
+    for channel, event in posts:
+        channel._deliver(event)
+
+
+def post_all(posts):
+    """Hand a step's events to their loops with one thread-safe call per loop, not one per event."""
+    by_loop = {}
+    for channel, event in posts:
+        by_loop.setdefault(channel.loop, []).append((channel, event))
+    for loop, items in by_loop.items():
+        try:
+            loop.call_soon_threadsafe(_deliver_all, items)
+        except RuntimeError:
+            # The loop can already be closed while the worker is stopping.
+            for channel, _ in items:
+                channel.worker.cancel(channel.request_id)
 
 
 def _resolve(future, result=None, error=None):
@@ -114,21 +129,23 @@ class SchedulerWorker:
             raise ValueError(f"Unknown worker command: {kind}")
 
     def _deliver_step(self, events):
+        posts = []
         for event in events:
             kind = event["kind"]
             if kind == "token":
                 channel = self.channels.get(event["request_id"])
                 if channel is not None:
-                    channel.post({"kind": "token", "token_id": event["token_id"]})
+                    posts.append((channel, {"kind": "token", "token_id": event["token_id"]}))
             elif kind == "finished":
                 request_id = event["request_id"]
                 request = self.scheduler.requests[request_id]
                 channel = self.channels.pop(request_id, None)
                 if channel is not None:
-                    channel.post({"kind": "finished", "reason": event["reason"],
-                                  "prompt_tokens": len(request.prompt_ids),
-                                  "completion_tokens": len(request.generated)})
+                    posts.append((channel, {"kind": "finished", "reason": event["reason"],
+                                            "prompt_tokens": len(request.prompt_ids),
+                                            "completion_tokens": len(request.generated)}))
                 self.scheduler.forget(request_id)
+        post_all(posts)
 
     def _fail_active(self):
         log.exception("Scheduler iteration failed")

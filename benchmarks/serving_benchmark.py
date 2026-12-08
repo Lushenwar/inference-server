@@ -280,7 +280,8 @@ async def run_benchmark(args, prompts):
                 'gold_command': gold_doc['command'], 'gold_server_command': gold_doc['server_command'],
                 'server_versions': args.server_versions, 'server_command': args.server_command,
                 'command': shlex.join(['python', *sys.argv]), 'dtype': args.dtype,
-                'gold_margins': args.gold_margins, 'near_tie_margin': args.near_tie_margin}
+                'gold_margins': args.gold_margins, 'near_tie_margin': args.near_tie_margin,
+                'client_keepalive': not args.no_keepalive}
     metadata['gold_sha256'] = hashlib.sha256(Path(args.gold).read_bytes()).hexdigest()
     metadata['concurrency'] = args.concurrency
     artifact_path = Path(args.output)
@@ -313,7 +314,10 @@ async def run_benchmark(args, prompts):
         existing = dict(zip(snapshot['row_ids'], snapshot['rows']))
         if not args.resume and any(f"{args.backend}:c{c}" in existing for c in args.concurrency):
             raise ValueError('Benchmark rows already exist; use the original checkpoint with --resume')
-    limits = httpx.Limits(max_connections=max(args.concurrency), max_keepalive_connections=max(args.concurrency))
+    # httpcore hands out reused keep-alive connections slowly when a whole closed-loop batch
+    # starts at once (requests reach the server over ~1 s instead of ~0.1 s); --no-keepalive avoids it.
+    keepalive = 0 if args.no_keepalive else max(args.concurrency)
+    limits = httpx.Limits(max_connections=max(args.concurrency), max_keepalive_connections=keepalive)
     rows = []
     async with httpx.AsyncClient(timeout=args.timeout, limits=limits, trust_env=False) as client:
         for entry in tqdm(prompts, desc='Correctness gate', unit='request'):
@@ -374,6 +378,7 @@ def main():
     run.add_argument('--table-id', help='Optional: also save summary rows to this Qualia table (requires the qualia package)')
     run.add_argument('--resume', action='store_true')
     run.add_argument('--write-metrics', action='store_true')
+    run.add_argument('--no-keepalive', action='store_true', help='Open a new connection per request')
     run.add_argument('--dtype', default='float32', help='Server dtype, recorded in the results')
     run.add_argument('--gold-margins', help='Reference top-2 logit margins (benchmarks/gold_margins.py); '
                                             'enables the near-tie check')

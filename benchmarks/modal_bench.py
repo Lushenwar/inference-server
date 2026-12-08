@@ -1,6 +1,7 @@
 """Run the serving benchmark against the default (pooled) server on a Modal L4.
 
 Run from the repository root: modal run benchmarks/modal_bench.py [--attention triton] [--dtype bfloat16]
+    [--prefill-budget 1024] [--no-keepalive]
 GPU test suite instead: modal run benchmarks/modal_bench.py --tests
 Any repo command on the L4: modal run benchmarks/modal_bench.py --run "python benchmarks/profile_decode.py"
 Writes artifacts/v2-pooled-default[-triton]-traces.json and prints throughput next to v1.
@@ -21,7 +22,7 @@ NEAR_TIE_MARGIN = 0.5  # fixed before any bf16 run; see METRICS.md
 DTYPE_SUFFIX = {"float32": "", "bfloat16": "-bf16"}
 
 
-def _run_config(attention, dtype="float32"):
+def _run_config(attention, dtype="float32", prefill_budget=256, keepalive=True):
     if attention not in ("torch", "triton"):
         raise ValueError("attention must be torch or triton")
     if dtype not in DTYPE_SUFFIX:
@@ -30,6 +31,11 @@ def _run_config(attention, dtype="float32"):
     command = f"{SERVER_COMMAND} --attention-backend {attention}"  # explicit: the server default is auto
     if dtype != "float32":
         command += f" --dtype {dtype}"
+    if prefill_budget != 256:
+        command += f" --prefill-token-budget {prefill_budget}"
+        suffix += f"-prefill{prefill_budget}"
+    if not keepalive:
+        suffix += "-no-keepalive"
     return (f"pooled-default-{attention}{DTYPE_SUFFIX[dtype]}", f"artifacts/v2-pooled-default{suffix}-traces.json",
             command)
 CONCURRENCY = [1, 8, 32, 64]
@@ -86,7 +92,7 @@ def run_command(command):
 
 
 @app.function(gpu="L4", timeout=3600, volumes={CACHE: volume})
-def bench(attention="torch", dtype="float32"):
+def bench(attention="torch", dtype="float32", prefill_budget=256, keepalive=True):
     import shlex
     import socket
     import subprocess
@@ -96,7 +102,7 @@ def bench(attention="torch", dtype="float32"):
     import torch
     import triton
 
-    backend, output, server_command = _run_config(attention, dtype)
+    backend, output, server_command = _run_config(attention, dtype, prefill_budget, keepalive)
     _prepare_repo()
 
     log_path = "/tmp/server.log"
@@ -126,7 +132,7 @@ def bench(attention="torch", dtype="float32"):
              "--gold", "artifacts/milestone6-hf-gold.json", "--requests", "64", "--max-tokens", "32",
              "--concurrency", *map(str, CONCURRENCY), "--repeats", "3", "--warmups", "4",
              "--output", output, "--server-versions", versions, "--server-command", server_command,
-             "--dtype", dtype, *tolerance],
+             "--dtype", dtype, *tolerance, *([] if keepalive else ["--no-keepalive"])],
             capture_output=True, text=True)
     finally:
         server.terminate()
@@ -143,15 +149,16 @@ def bench(attention="torch", dtype="float32"):
 
 
 @app.local_entrypoint()
-def main(attention: str = "torch", dtype: str = "float32", tests: bool = False, run: str = ""):
+def main(attention: str = "torch", dtype: str = "float32", tests: bool = False, run: str = "",
+         prefill_budget: int = 256, no_keepalive: bool = False):
     if tests or run:
         code, output = run_command.remote(run or "python -m pytest tests -q -rs")
         print(output)
         if code:
             raise SystemExit(f"Command failed with exit code {code}")
         return
-    backend, output, _ = _run_config(attention, dtype)
-    out = bench.remote(attention, dtype)
+    backend, output, _ = _run_config(attention, dtype, prefill_budget, not no_keepalive)
+    out = bench.remote(attention, dtype, prefill_budget, not no_keepalive)
     if out["trace"] is not None:
         (ROOT / output).write_bytes(out["trace"])
         print(f"Wrote {output}")
