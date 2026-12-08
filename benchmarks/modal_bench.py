@@ -20,7 +20,7 @@ def _run_config(attention):
     if attention not in ("torch", "triton"):
         raise ValueError("attention must be torch or triton")
     suffix = "" if attention == "torch" else f"-{attention}"
-    command = SERVER_COMMAND + ("" if attention == "torch" else f" --attention-backend {attention}")
+    command = f"{SERVER_COMMAND} --attention-backend {attention}"  # explicit: the server default is auto
     return f"pooled-default-{attention}", f"artifacts/v2-pooled-default{suffix}-traces.json", command
 CONCURRENCY = [1, 8, 32, 64]
 V1_TPS = {"v1 lazy/PyTorch": [22.5, 37.1, 40.0, 40.2],

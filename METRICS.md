@@ -535,7 +535,7 @@ Run from the repository root (requires a Modal account):
 modal run benchmarks/modal_bench.py
 ```
 
-Server command used inside the container: `python -m inference_server.server --device cuda --host 127.0.0.1 --port 8000 --pool-blocks 640 --max-active 64 --max-output-tokens 32`.
+Server command used inside the container: `python -m inference_server.server --device cuda --host 127.0.0.1 --port 8000 --pool-blocks 640 --max-active 64 --max-output-tokens 32`. PyTorch attention was the default then; the server now picks Triton on CUDA, so `modal_bench.py` passes `--attention-backend torch` explicitly for this configuration.
 
 ## v2 Triton attention (same settings)
 

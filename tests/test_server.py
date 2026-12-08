@@ -10,7 +10,7 @@ from transformers import AutoTokenizer
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from inference_server.model import QwenForCausalLM
-from inference_server.server import ServerSettings, create_app
+from inference_server.server import ServerSettings, create_app, resolve_attention_backend
 from inference_server.server_worker import ClientChannel
 
 MODEL_DIR = Path(__file__).resolve().parents[1] / "models" / "Qwen2.5-0.5B"
@@ -184,3 +184,15 @@ def test_bounded_channel_cancels_slow_consumer():
         channel._deliver({'kind': 'token', 'token_id': 3})
         assert channel.events.empty()
     asyncio.run(exercise())
+
+
+def test_auto_attention_backend_picks_triton_only_on_cuda_pool(monkeypatch):
+    import importlib.util
+    real = importlib.util.find_spec
+    monkeypatch.setattr(importlib.util, "find_spec", lambda name: object() if name == "triton" else real(name))
+    assert resolve_attention_backend("auto", "cuda", "pooled") == "triton"
+    assert resolve_attention_backend("auto", "cpu", "pooled") == "torch"
+    assert resolve_attention_backend("auto", "cuda", "lazy") == "torch"
+    assert resolve_attention_backend("torch", "cuda", "pooled") == "torch"
+    monkeypatch.setattr(importlib.util, "find_spec", lambda name: None if name == "triton" else real(name))
+    assert resolve_attention_backend("auto", "cuda", "pooled") == "torch"
