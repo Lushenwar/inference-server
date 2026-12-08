@@ -1,6 +1,6 @@
 """Run the serving benchmark against the default (pooled) server on a Modal L4.
 
-Run from the repository root: modal run benchmarks/modal_bench.py [--attention triton]
+Run from the repository root: modal run benchmarks/modal_bench.py [--attention triton] [--dtype bfloat16]
 GPU test suite instead: modal run benchmarks/modal_bench.py --tests
 Writes artifacts/v2-pooled-default[-triton]-traces.json and prints throughput next to v1.
 """
@@ -16,12 +16,21 @@ SERVER_COMMAND = ("python -m inference_server.server --device cuda --host 127.0.
                   "--pool-blocks 640 --max-active 64 --max-output-tokens 32")
 
 
-def _run_config(attention):
+NEAR_TIE_MARGIN = 0.5  # fixed before any bf16 run; see METRICS.md
+DTYPE_SUFFIX = {"float32": "", "bfloat16": "-bf16"}
+
+
+def _run_config(attention, dtype="float32"):
     if attention not in ("torch", "triton"):
         raise ValueError("attention must be torch or triton")
-    suffix = "" if attention == "torch" else f"-{attention}"
+    if dtype not in DTYPE_SUFFIX:
+        raise ValueError("dtype must be float32 or bfloat16")
+    suffix = ("" if attention == "torch" else f"-{attention}") + DTYPE_SUFFIX[dtype]
     command = f"{SERVER_COMMAND} --attention-backend {attention}"  # explicit: the server default is auto
-    return f"pooled-default-{attention}", f"artifacts/v2-pooled-default{suffix}-traces.json", command
+    if dtype != "float32":
+        command += f" --dtype {dtype}"
+    return (f"pooled-default-{attention}{DTYPE_SUFFIX[dtype]}", f"artifacts/v2-pooled-default{suffix}-traces.json",
+            command)
 CONCURRENCY = [1, 8, 32, 64]
 V1_TPS = {"v1 lazy/PyTorch": [22.5, 37.1, 40.0, 40.2],
           "v1 fixed pool/PyTorch": [22.2, 35.0, 38.0, 38.1],
@@ -76,7 +85,7 @@ def run_tests():
 
 
 @app.function(gpu="L4", timeout=3600, volumes={CACHE: volume})
-def bench(attention="torch"):
+def bench(attention="torch", dtype="float32"):
     import shlex
     import socket
     import subprocess
@@ -86,7 +95,7 @@ def bench(attention="torch"):
     import torch
     import triton
 
-    backend, output, server_command = _run_config(attention)
+    backend, output, server_command = _run_config(attention, dtype)
     _prepare_repo()
 
     log_path = "/tmp/server.log"
@@ -106,13 +115,17 @@ def bench(attention="torch"):
                 time.sleep(2)
 
         versions = (f"PyTorch {torch.__version__}, Triton {triton.__version__}; "
-                    "pooled cache default, prefill budget 256, chunk 32")
+                    f"pooled cache default, {dtype}, prefill budget 256, chunk 32")
+        # Lower precision is checked against the float32 reference with the near-tie rule.
+        tolerance = [] if dtype == "float32" else [
+            "--gold-margins", "artifacts/milestone6-hf-gold-margins.json", "--near-tie-margin", str(NEAR_TIE_MARGIN)]
         result = subprocess.run(
             [sys.executable, "benchmarks/serving_benchmark.py", "run", "--backend", backend,
              "--url", "http://127.0.0.1:8000", "--workload", "data/wikitext2-qwen-128.jsonl",
              "--gold", "artifacts/milestone6-hf-gold.json", "--requests", "64", "--max-tokens", "32",
              "--concurrency", *map(str, CONCURRENCY), "--repeats", "3", "--warmups", "4",
-             "--output", output, "--server-versions", versions, "--server-command", server_command],
+             "--output", output, "--server-versions", versions, "--server-command", server_command,
+             "--dtype", dtype, *tolerance],
             capture_output=True, text=True)
     finally:
         server.terminate()
@@ -129,15 +142,15 @@ def bench(attention="torch"):
 
 
 @app.local_entrypoint()
-def main(attention: str = "torch", tests: bool = False):
+def main(attention: str = "torch", dtype: str = "float32", tests: bool = False):
     if tests:
         code, output = run_tests.remote()
         print(output)
         if code:
             raise SystemExit(f"GPU tests failed with exit code {code}")
         return
-    backend, output, _ = _run_config(attention)
-    out = bench.remote(attention)
+    backend, output, _ = _run_config(attention, dtype)
+    out = bench.remote(attention, dtype)
     if out["trace"] is not None:
         (ROOT / output).write_bytes(out["trace"])
         print(f"Wrote {output}")
@@ -156,7 +169,7 @@ def main(attention: str = "torch", tests: bool = False):
                         traces[str(c)]["elapsed_seconds"], meta)["throughput_median_tps"]
            for c in CONCURRENCY if str(c) in traces}
     label = {"torch": "PyTorch", "triton": "Triton"}[attention]
-    columns = {**V1_TPS, f"v2 pooled default/{label}": [new.get(c) for c in CONCURRENCY]}
+    columns = {**V1_TPS, f"v2 pooled default/{label}/{dtype}": [new.get(c) for c in CONCURRENCY]}
     print("\nthroughput_median_tps (output tokens/s)")
     print("| concurrency | " + " | ".join(columns) + " |")
     print("|---" * (len(columns) + 1) + "|")
@@ -168,3 +181,13 @@ def main(attention: str = "torch", tests: bool = False):
     print(f"\nFailed or incorrect requests: {len(bad)}")
     for c, r in bad[:10]:
         print(f"  c={c} rep={r['repetition']}: {r['error']}")
+    diverged = [r for saved in traces.values() for r in saved["requests"] if r.get("diverged_at") is not None]
+    if dtype != "float32":
+        total = sum(len(saved["requests"]) for saved in traces.values())
+        margins = sorted(r["divergence_margin"] for r in diverged)
+        print(f"Exact matches: {total - len(diverged) - len(bad)}/{total}; near-tie divergences "
+              f"(reference margin <= {NEAR_TIE_MARGIN}): {len(diverged)}; "
+              f"distinct prompts: {len({r['prompt_id'] for r in diverged})}")
+        if margins:
+            print(f"  divergence margins: min {margins[0]:.4f}, median {margins[len(margins) // 2]:.4f}, "
+                  f"max {margins[-1]:.4f}")

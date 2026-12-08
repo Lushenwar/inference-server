@@ -7,7 +7,7 @@ from pathlib import Path
 import httpx
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'benchmarks'))
-from serving_benchmark import SSEParser, percentile, request_one, summarize
+from serving_benchmark import SSEParser, check_reference, percentile, request_one, summarize
 
 
 class Chunks(httpx.AsyncByteStream):
@@ -72,3 +72,26 @@ def test_nearest_rank_percentiles():
     assert percentile([], .5) is None
     assert percentile([4.0, 1.0, 3.0, 2.0], .5) == 2.0
     assert percentile([4.0, 1.0, 3.0, 2.0], .99) == 4.0
+
+
+def test_near_tie_check_accepts_only_divergence_at_a_reference_near_tie():
+    import pytest
+    reference = {'token_ids': [5, 6, 7, 8], 'finish_reason': 'length'}
+    exact = {'token_ids': [5, 6, 7, 8], 'finish_reason': 'length'}
+    check_reference(exact, reference)
+    assert 'diverged_at' not in exact
+
+    diverged = {'token_ids': [5, 6, 9, 1], 'finish_reason': 'length'}
+    with pytest.raises(ValueError, match='at token 2'):
+        check_reference(dict(diverged), reference)  # no margins: exact match required
+    tied = {**reference, 'margins': [3.0, 2.0, 0.4, 5.0, 5.0], 'near_tie_margin': 1.0}
+    record = dict(diverged)
+    check_reference(record, tied)
+    assert record['diverged_at'] == 2 and record['divergence_margin'] == 0.4
+    confident = {**tied, 'margins': [3.0, 2.0, 1.5, 5.0, 5.0]}
+    with pytest.raises(ValueError, match='margin: 1.5'):
+        check_reference(dict(diverged), confident)
+
+    early_stop = {'token_ids': [5, 6], 'finish_reason': 'stop'}  # EOS where the reference continued
+    check_reference(early_stop, tied)
+    assert early_stop['diverged_at'] == 2

@@ -109,13 +109,31 @@ async def request_one(client, url, entry, max_tokens, expected=None):
             raise ValueError('Invalid finish reason or generated token count')
         if record['prompt_token_ids'] != entry['token_ids']:
             raise ValueError('Server tokenized the prompt differently from the workload')
-        if expected is not None and (record['token_ids'] != expected['token_ids'] or
-                                     record['finish_reason'] != expected['finish_reason']):
-            raise ValueError('Generated token IDs or finish reason differ from the reference')
+        if expected is not None:
+            check_reference(record, expected)
     except Exception as exc:
         record['end_ns'] = time.perf_counter_ns()
         record['error'] = f'{type(exc).__name__}: {exc}'
     return record
+
+
+def check_reference(record, expected):
+    """Exact match, or (with near-tie margins) a first divergence where the reference was nearly tied.
+
+    After the first differing token the two continuations have different contexts, so
+    nothing after it is compared. A divergence is accepted only if the reference's top-1
+    minus top-2 logit at that position is at most expected['near_tie_margin'].
+    """
+    got, want = record['token_ids'], expected['token_ids']
+    if got == want and record['finish_reason'] == expected['finish_reason']:
+        return
+    index = next((i for i, (a, b) in enumerate(zip(got, want)) if a != b), min(len(got), len(want)))
+    margins, limit = expected.get('margins'), expected.get('near_tie_margin')
+    margin = margins[index] if margins is not None and index < len(margins) else None
+    if limit is None or margin is None or margin > limit:
+        raise ValueError(f'Generated token IDs or finish reason differ from the reference at token {index}'
+                         f' (reference top-2 logit margin: {margin})')
+    record['diverged_at'], record['divergence_margin'] = index, margin
 
 
 async def generate_gold(args, prompts):
@@ -180,7 +198,8 @@ def summarize(backend, concurrency, repetitions, records, durations, metadata):
             'itl_p99_ms': percentile(intervals, .99) if valid else None,
             'ttft_samples': len(ttft), 'itl_samples': len(intervals),
             'grouped_token_events': grouped, 'timing_valid': valid,
-            'prompt_tokens': 128, 'max_new_tokens': metadata['max_tokens'], 'dtype': 'float32',
+            'near_tie_divergences': sum(r.get('diverged_at') is not None for r in successful),
+            'prompt_tokens': 128, 'max_new_tokens': metadata['max_tokens'], 'dtype': metadata.get('dtype', 'float32'),
             'model': MODEL_ID, 'revision': REVISION, 'hardware': metadata['hardware'],
             'command': metadata['command'], 'server_command': metadata['server_command']}
 
@@ -242,6 +261,15 @@ async def run_benchmark(args, prompts):
     if gold_doc.get('workload_sha256') != workload_hash:
         raise ValueError('Reference outputs belong to different workload bytes')
     gold = {row['prompt_id']: row for row in gold_doc['outputs']}
+    if args.gold_margins:
+        if args.near_tie_margin is None or args.near_tie_margin < 0:
+            raise ValueError('--gold-margins needs a non-negative --near-tie-margin')
+        margins_doc = json.loads(Path(args.gold_margins).read_text(encoding='utf-8'))
+        if margins_doc['gold_sha256'] != hashlib.sha256(Path(args.gold).read_bytes()).hexdigest():
+            raise ValueError('Reference margins were computed for a different reference file')
+        for row in margins_doc['outputs']:
+            gold[row['prompt_id']] = {**gold[row['prompt_id']], 'margins': row['margins'],
+                                      'near_tie_margin': args.near_tie_margin}
     if any(entry['id'] not in gold for entry in prompts):
         raise ValueError('Reference outputs missing workload prompts')
     nvidia = subprocess.check_output(['nvidia-smi', '--query-gpu=name', '--format=csv,noheader'], text=True).strip()
@@ -251,7 +279,8 @@ async def run_benchmark(args, prompts):
                 'workload': str(args.workload), 'workload_sha256': workload_hash, 'gold': str(args.gold),
                 'gold_command': gold_doc['command'], 'gold_server_command': gold_doc['server_command'],
                 'server_versions': args.server_versions, 'server_command': args.server_command,
-                'command': shlex.join(['python', *sys.argv])}
+                'command': shlex.join(['python', *sys.argv]), 'dtype': args.dtype,
+                'gold_margins': args.gold_margins, 'near_tie_margin': args.near_tie_margin}
     metadata['gold_sha256'] = hashlib.sha256(Path(args.gold).read_bytes()).hexdigest()
     metadata['concurrency'] = args.concurrency
     artifact_path = Path(args.output)
@@ -262,7 +291,8 @@ async def run_benchmark(args, prompts):
             raise ValueError('Output already exists; use --resume or choose a new output')
         previous = json.loads(artifact_path.read_text(encoding='utf-8'))
         keys = ('backend', 'requests', 'max_tokens', 'repeats', 'warmups', 'hardware', 'driver',
-                'workload_sha256', 'gold_sha256', 'server_command', 'server_versions', 'concurrency')
+                'workload_sha256', 'gold_sha256', 'server_command', 'server_versions', 'concurrency',
+                'dtype', 'near_tie_margin')
         if any(previous['metadata'].get(key) != metadata[key] for key in keys):
             raise ValueError('Checkpoint settings differ from this run')
         previous['metadata'].setdefault('resume_commands', []).append(metadata['command'])
@@ -344,6 +374,11 @@ def main():
     run.add_argument('--table-id', help='Optional: also save summary rows to this Qualia table (requires the qualia package)')
     run.add_argument('--resume', action='store_true')
     run.add_argument('--write-metrics', action='store_true')
+    run.add_argument('--dtype', default='float32', help='Server dtype, recorded in the results')
+    run.add_argument('--gold-margins', help='Reference top-2 logit margins (benchmarks/gold_margins.py); '
+                                            'enables the near-tie check')
+    run.add_argument('--near-tie-margin', type=float,
+                     help='Largest reference top-2 logit margin at which a first divergence is accepted')
     args = parser.parse_args()
     if args.requests < 1 or args.max_tokens < 1 or args.timeout <= 0:
         parser.error('requests, max-tokens and timeout must be positive')
