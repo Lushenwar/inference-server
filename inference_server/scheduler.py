@@ -130,8 +130,12 @@ class ContinuousScheduler:
         else:
             request.status = "decode"
 
-    def _run_phase(self, phase, planned):
-        """Retry a transaction after evicting the youngest active request."""
+    def _run_iteration(self, planned):
+        """Run decode tokens and prefill chunks in one packed forward.
+
+        One forward per iteration pays the per-forward kernel-launch cost once instead
+        of once per phase. On OutOfBlocks, evict the youngest active request and retry.
+        """
         while planned:
             items = [(torch.tensor(tokens, device=self.device, dtype=torch.long), request.cache)
                      for request, tokens in planned]
@@ -147,10 +151,13 @@ class ContinuousScheduler:
                 planned = [(request, tokens) for request, tokens in planned if request is not victim]
                 continue
             choices = logits.argmax(dim=-1).tolist()
-            self._emit("batch", phase=phase, request_ids=[r.request_id for r, _ in planned],
-                       token_counts=[len(tokens) for _, tokens in planned])
+            for phase in ("decode", "prefill"):
+                group = [(request, tokens) for request, tokens in planned if request.status == phase]
+                if group:
+                    self._emit("batch", phase=phase, request_ids=[r.request_id for r, _ in group],
+                               token_counts=[len(tokens) for _, tokens in group])
             for (request, tokens), token in zip(planned, choices):
-                if phase == "decode":
+                if request.status == "decode":
                     self._accept_token(request, token)
                 else:
                     request.prefill_cursor += len(tokens)
@@ -166,25 +173,26 @@ class ContinuousScheduler:
             return
 
     def step(self):
-        """Run decode, then admit and run bounded prefill; return this step's events."""
+        """Admit, then run every decode token and a bounded prefill in one forward; return events.
+
+        A slot freed by a request finishing in this step is filled in the next step.
+        """
         if all(request.status in ("finished", "cancelled") for request in self.requests.values()):
             return []
         start = len(self.trace)
         self.iteration += 1
-        decode = [(request, [request.generated[-1]]) for request in self._active() if request.status == "decode"]
-        self._run_phase("decode", decode)
         self._admit()
+        planned = [(request, [request.generated[-1]]) for request in self._active() if request.status == "decode"]
         remaining = self.prefill_token_budget
-        prefill = []
         for request in self._active():
             if request.status != "prefill" or remaining == 0:
                 continue
             count = min(self.prefill_chunk_size, remaining,
                         len(request.prefill_tokens) - request.prefill_cursor)
             tokens = request.prefill_tokens[request.prefill_cursor:request.prefill_cursor + count]
-            prefill.append((request, tokens))
+            planned.append((request, tokens))
             remaining -= count
-        self._run_phase("prefill", prefill)
+        self._run_iteration(planned)
         return self.trace[start:]
 
     def run_until_complete(self, max_iterations):

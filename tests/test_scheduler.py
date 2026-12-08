@@ -158,3 +158,24 @@ def test_invalid_requests_rejected_without_allocating():
     with pytest.raises(ValueError, match='new nonempty'):
         scheduler.submit('unique', [1], 1)
     assert pool.allocated_blocks == 0
+
+
+def test_decode_and_prefill_share_one_forward_per_step(monkeypatch):
+    model = make_tiny_model()
+    pool = model.create_paged_allocator(max_blocks=6)
+    scheduler = ContinuousScheduler(model, pool, max_active=3, prefill_token_budget=32, prefill_chunk_size=8)
+    first = scheduler.submit('a', [1, 2, 3], 4)
+    scheduler.step()  # prefill 'a'; it now decodes
+    late = scheduler.submit('late', list(range(4, 14)), 3)
+    calls = []
+    original = model.forward_packed
+    monkeypatch.setattr(model, 'forward_packed', lambda items: calls.append(len(items)) or original(items))
+    events = scheduler.step()
+    assert calls == [2]  # one forward: a's decode token and late's first prefill chunk
+    assert any(e['kind'] == 'batch' and e['phase'] == 'decode' and e['request_ids'] == ['a'] for e in events)
+    assert any(e['kind'] == 'batch' and e['phase'] == 'prefill' and e['request_ids'] == ['late'] for e in events)
+    scheduler.run_until_complete(max_iterations=50)
+    for request in (first, late):
+        assert request.generated == independent_greedy(model, list(request.prompt_ids), request.max_new_tokens)
+    assert_event_stream_matches_requests(scheduler)
+    assert pool.allocated_blocks == 0

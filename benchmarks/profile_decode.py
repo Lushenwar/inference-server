@@ -4,7 +4,7 @@
    wall time (synchronized) vs GPU kernel time and kernel launches (torch.profiler).
 2. Scheduler replay of the benchmark's closed loop: 64 requests in flight, each
    generating 32 tokens, a new 128-token prompt submitted whenever one finishes.
-   Each step is split into its decode forward, prefill forward and the rest.
+   Each step is split into model forwards (decode-only, or carrying prefill) and the rest.
 
 Run from the repository root: python benchmarks/profile_decode.py [--dtype bfloat16]
 """
@@ -109,9 +109,11 @@ def main():
 
     def timed_forward(items):
         logits, ms = synced(lambda: original(items))
-        kind = "decode" if all(ids.numel() == 1 for ids, _ in items) else "prefill"
+        kind = "decode_only" if all(ids.numel() == 1 for ids, _ in items) else "with_prefill"
         phase_ms[-1][kind] += ms
-        phase_ms[-1][kind + "_tokens"] += sum(ids.numel() for ids, _ in items)
+        phase_ms[-1]["forwards"] += 1
+        phase_ms[-1]["decode_tokens"] += sum(ids.numel() == 1 for ids, _ in items)
+        phase_ms[-1]["prefill_tokens"] += sum(ids.numel() for ids, _ in items if ids.numel() > 1)
         return logits
 
     model.forward_packed = timed_forward
@@ -127,7 +129,8 @@ def main():
     steps = []
     with torch.inference_mode():
         for _ in range(args.steps):
-            phase_ms.append({"decode": 0.0, "prefill": 0.0, "decode_tokens": 0, "prefill_tokens": 0})
+            phase_ms.append({"decode_only": 0.0, "with_prefill": 0.0, "forwards": 0,
+                             "decode_tokens": 0, "prefill_tokens": 0})
             _, ms = synced(scheduler.step)
             steps.append(ms)
             for request_id, request in list(scheduler.requests.items()):
@@ -140,9 +143,10 @@ def main():
     generated = sum(p["decode_tokens"] for p in phases)
     result["replay"] = {
         "steps": len(walls), "step_ms_median": statistics.median(walls),
-        "decode_forward_ms_mean": statistics.mean(p["decode"] for p in phases),
-        "prefill_forward_ms_mean": statistics.mean(p["prefill"] for p in phases),
-        "other_ms_mean": statistics.mean(w - p["decode"] - p["prefill"] for w, p in zip(walls, phases)),
+        "forwards_per_step": statistics.mean(p["forwards"] for p in phases),
+        "decode_only_forward_ms_mean": statistics.mean(p["decode_only"] for p in phases),
+        "forward_with_prefill_ms_mean": statistics.mean(p["with_prefill"] for p in phases),
+        "other_ms_mean": statistics.mean(w - p["decode_only"] - p["with_prefill"] for w, p in zip(walls, phases)),
         "steps_with_prefill": sum(p["prefill_tokens"] > 0 for p in phases),
         "decode_tokens_per_step": generated / len(phases),
         "prefill_tokens_per_step": sum(p["prefill_tokens"] for p in phases) / len(phases),

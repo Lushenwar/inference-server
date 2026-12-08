@@ -541,7 +541,7 @@ Server command used inside the container: `python -m inference_server.server --d
 
 Same hardware, versions, workload and correctness gate as above, with `--attention-backend triton` added to the server command. Both runs passed the correctness gate and all 768 timed requests matched the reference in each.
 
-Current code (indexed K/V write, kernel metadata built once per packed call). Raw trace: `artifacts/v2-pooled-default-triton-traces.json`.
+Current code (indexed K/V write, kernel metadata built once per packed call). Raw trace: `artifacts/v2-triton-two-forwards-traces.json`.
 
 | Concurrency | Throughput (tok/s, median) | TTFT p50 (ms) | ITL p50 (ms) |
 | ---: | ---: | ---: | ---: |
