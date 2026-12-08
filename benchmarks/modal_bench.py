@@ -1,7 +1,7 @@
 """Run the serving benchmark against the default (pooled) server on a Modal L4.
 
 Run from the repository root: modal run benchmarks/modal_bench.py [--attention triton]
-GPU test suite: modal run benchmarks/modal_bench.py::tests
+GPU test suite instead: modal run benchmarks/modal_bench.py --tests
 Writes artifacts/v2-pooled-default[-triton]-traces.json and prints throughput next to v1.
 """
 import json
@@ -75,14 +75,6 @@ def run_tests():
     return result.returncode, result.stdout[-6000:] + result.stderr[-2000:]
 
 
-@app.local_entrypoint()
-def tests():
-    code, output = run_tests.remote()
-    print(output)
-    if code:
-        raise SystemExit(f"GPU tests failed with exit code {code}")
-
-
 @app.function(gpu="L4", timeout=3600, volumes={CACHE: volume})
 def bench(attention="torch"):
     import shlex
@@ -137,7 +129,13 @@ def bench(attention="torch"):
 
 
 @app.local_entrypoint()
-def main(attention: str = "torch"):
+def main(attention: str = "torch", tests: bool = False):
+    if tests:
+        code, output = run_tests.remote()
+        print(output)
+        if code:
+            raise SystemExit(f"GPU tests failed with exit code {code}")
+        return
     backend, output, _ = _run_config(attention)
     out = bench.remote(attention)
     if out["trace"] is not None:
