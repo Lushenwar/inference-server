@@ -518,7 +518,7 @@ python -m pytest tests -q
 # v2 fixed-pool default with batched PyTorch attention
 
 - Hardware: NVIDIA L4 on Modal; NVIDIA driver 620.70.06; PyTorch 2.11.0+cu128, Triton 3.6.0; float32, greedy.
-- Same workload, gold reference and client settings as the Milestone 6 serving benchmark: 64 prompts of 128 tokens, up to 32 new tokens, 3 repeats, 4 warm-ups. The token-ID correctness gate passed and all 2,304 timed requests matched the reference.
+- Same workload, gold reference and client settings as the Milestone 6 serving benchmark: 64 prompts of 128 tokens, up to 32 new tokens, 3 repeats, 4 warm-ups. The token-ID correctness gate passed and all 768 timed requests matched the reference.
 - Code: fixed pool as the server default; one padded, masked `scaled_dot_product_attention` call per layer; one indexed KV write and gather per layer.
 - Raw trace: `artifacts/v2-pooled-default-traces.json`.
 
@@ -539,7 +539,7 @@ Server command used inside the container: `python -m inference_server.server --d
 
 ## v2 Triton attention (same settings)
 
-Same hardware, versions, workload and correctness gate as above, with `--attention-backend triton` added to the server command. Both runs passed the correctness gate and all 2,304 timed requests matched the reference in each.
+Same hardware, versions, workload and correctness gate as above, with `--attention-backend triton` added to the server command. Both runs passed the correctness gate and all 768 timed requests matched the reference in each.
 
 Current code (indexed K/V write, kernel metadata built once per packed call). Raw trace: `artifacts/v2-pooled-default-triton-traces.json`.
 
@@ -562,4 +562,29 @@ Earlier run, before that change (per-sequence Python K/V write and per-layer met
 ```sh
 modal run benchmarks/modal_bench.py --attention triton
 modal run benchmarks/modal_bench.py --tests   # full test suite on the L4: 93 passed
+```
+
+## v2 bf16 with Triton attention
+
+Same hardware, versions, workload and settings as above, with `--attention-backend triton --dtype bfloat16`. Raw trace: `artifacts/v2-pooled-default-triton-bf16-traces.json`.
+
+| Concurrency | Throughput (tok/s, median) | TTFT p50 (ms) | ITL p50 (ms) | Near-tie divergences |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 32.8 | 120 | 27.6 | 105 / 192 |
+| 8 | 185.1 | 295 | 30.8 | 96 / 192 |
+| 32 | 484.9 | 356 | 37.8 | 99 / 192 |
+| 64 | 562.8 | 1264 | 47.1 | 95 / 192 |
+
+Correctness check for lower precision:
+
+- The reference is unchanged: Hugging Face fp32 greedy outputs (`artifacts/milestone6-hf-gold.json`).
+- `benchmarks/gold_margins.py` teacher-forces each reference continuation through Hugging Face fp32 and records the top-1 minus top-2 logit margin at every position (`artifacts/milestone6-hf-gold-margins.json`; the teacher-forced argmax reproduces every reference token). It ran on CPU.
+- A bf16 response must match the reference exactly up to its first differing token. That divergence is accepted only if the reference margin there is at most 0.5 logits; nothing after it is compared, because the contexts differ from then on. The threshold was fixed before the bf16 run: 1.0 would cover 48% of reference positions, 0.5 covers 29%.
+- Result: the correctness gate passed. 373 of 768 timed responses matched exactly; 395 diverged, across 48 of the 64 prompts. All divergences were at reference margins between 0.0005 and 0.157 (median 0.035). No response failed. Which responses diverge varies between repeats because batch composition changes the order of floating-point additions.
+
+bf16 throughput is within 2% of fp32 at every concurrency. At c=64 one decode step takes about 47 ms, while reading the ~2 GB of fp32 weights takes about 7 ms at the L4's ~300 GB/s, so the remaining time is per-step overhead rather than memory traffic.
+
+```sh
+python benchmarks/gold_margins.py --output artifacts/milestone6-hf-gold-margins.json
+modal run benchmarks/modal_bench.py --attention triton --dtype bfloat16
 ```
