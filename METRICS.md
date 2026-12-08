@@ -536,3 +536,18 @@ modal run benchmarks/modal_bench.py
 ```
 
 Server command used inside the container: `python -m inference_server.server --device cuda --host 127.0.0.1 --port 8000 --pool-blocks 640 --max-active 64 --max-output-tokens 32`.
+
+## v2 Triton attention (same settings)
+
+Same hardware, versions, workload and correctness gate as above, with `--attention-backend triton` added to the server command. The correctness gate passed and all 2,304 timed requests matched the reference. Raw trace: `artifacts/v2-pooled-default-triton-traces.json`.
+
+| Concurrency | Throughput (tok/s, median) | TTFT p50 (ms) | ITL p50 (ms) |
+| ---: | ---: | ---: | ---: |
+| 1 | 31.5 | 127 | 28.5 |
+| 8 | 138.9 | 379 | 42.4 |
+| 32 | 255.0 | 640 | 86.7 |
+| 64 | 274.0 | 2123 | 129.4 |
+
+```sh
+modal run benchmarks/modal_bench.py --attention triton
+```

@@ -20,11 +20,14 @@ All runs: NVIDIA L4, fp32, greedy decoding. Full settings, raw traces and exact 
 | This server: fixed pool, Triton attention | 25.6 | 59.4 | 72.4 | 73.9 |
 | This server: Triton + packed RoPE | | 132.3 | | |
 | v2: fixed pool (default), batched PyTorch attention | 25.1 | 135.6 | 348.1 | 381.8 |
+| v2: fixed pool, Triton attention | 31.5 | 138.9 | 255.0 | 274.0 |
 | vLLM 0.10.2 (same model, fp32) | 32.0 | 256.1 | 461.8 | 383.6 |
 
 Packed RoPE computes rotary angles once per batch instead of once per sequence per layer. It was measured at c=8 only, against a same-day Triton baseline of 61.0 tok/s; a repeat gave 136.2 vs 58.7. At c=8, vLLM is still about 2× faster than packed RoPE.
 
 The v2 row runs one padded, masked attention call per layer and reads every sequence's KV blocks from the fixed pool in one indexed gather, instead of looping over sequences in Python. It removed the ~40 tok/s plateau. It passed the same token-ID correctness gate, and all 2,304 timed requests matched. Median time to first token at c=64 is 1.76 s (v2 trace: `artifacts/v2-pooled-default-traces.json`, run with `modal run benchmarks/modal_bench.py`).
+
+The Triton kernel is now faster only at c=1 (31.5 vs 25.1); at c=32 and above the batched PyTorch path wins (348 vs 255). The Triton path still writes each sequence's new K/V into the pool with a per-sequence Python loop every layer, which the PyTorch path no longer does (trace: `artifacts/v2-pooled-default-triton-traces.json`, `modal run benchmarks/modal_bench.py --attention triton`).
 
 ## Architecture
 
