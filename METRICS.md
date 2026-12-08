@@ -539,7 +539,7 @@ Server command used inside the container: `python -m inference_server.server --d
 
 ## v2 Triton attention (same settings)
 
-Same hardware, versions, workload and correctness gate as above, with `--attention-backend triton` added to the server command. The correctness gate passed and all 2,304 timed requests matched the reference. Raw trace: `artifacts/v2-pooled-default-triton-traces.json`.
+Same hardware, versions, workload and correctness gate as above, with `--attention-backend triton` added to the server command. The correctness gate passed and all 2,304 timed requests matched the reference. Raw trace: `artifacts/v2-triton-before-write-fix-traces.json`.
 
 | Concurrency | Throughput (tok/s, median) | TTFT p50 (ms) | ITL p50 (ms) |
 | ---: | ---: | ---: | ---: |

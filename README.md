@@ -27,7 +27,7 @@ Packed RoPE computes rotary angles once per batch instead of once per sequence p
 
 The v2 row runs one padded, masked attention call per layer and reads every sequence's KV blocks from the fixed pool in one indexed gather, instead of looping over sequences in Python. It removed the ~40 tok/s plateau. It passed the same token-ID correctness gate, and all 2,304 timed requests matched. Median time to first token at c=64 is 1.76 s (v2 trace: `artifacts/v2-pooled-default-traces.json`, run with `modal run benchmarks/modal_bench.py`).
 
-The Triton kernel is now faster only at c=1 (31.5 vs 25.1); at c=32 and above the batched PyTorch path wins (348 vs 255). The Triton path still writes each sequence's new K/V into the pool with a per-sequence Python loop every layer, which the PyTorch path no longer does (trace: `artifacts/v2-pooled-default-triton-traces.json`, `modal run benchmarks/modal_bench.py --attention triton`).
+The Triton kernel is now faster only at c=1 (31.5 vs 25.1); at c=32 and above the batched PyTorch path wins (348 vs 255). The Triton path still writes each sequence's new K/V into the pool with a per-sequence Python loop every layer, which the PyTorch path no longer does (trace: `artifacts/v2-triton-before-write-fix-traces.json`, `modal run benchmarks/modal_bench.py --attention triton`).
 
 ## Architecture
 
