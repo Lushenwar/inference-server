@@ -64,7 +64,7 @@ python -m pytest tests -q                    # CUDA-only tests skip on CPU
 python -m inference_server.server --device cuda   # or --device cpu; listens on 127.0.0.1:8000
 ```
 
-The server uses the fixed KV pool by default (`--pool-backend lazy` restores the lazy allocator). Optional Triton backend: `python -m inference_server.server --device cuda --attention-backend triton`.
+The server uses the fixed KV pool by default (`--pool-backend lazy` restores the lazy allocator). On CUDA with Triton installed it uses the Triton attention kernel; otherwise PyTorch attention (`--attention-backend torch` forces PyTorch).
 
 ```sh
 curl http://127.0.0.1:8000/v1/completions -H 'Content-Type: application/json' \

@@ -89,6 +89,16 @@ async def next_event(channel, request):
                 raise asyncio.CancelledError("Client disconnected")
 
 
+def resolve_attention_backend(choice, device, pool_backend):
+    """auto picks Triton on CUDA with the fixed pool when Triton is installed, else PyTorch."""
+    if choice != "auto":
+        return choice
+    import importlib.util
+    if device == "cuda" and pool_backend == "pooled" and importlib.util.find_spec("triton"):
+        return "triton"
+    return "torch"
+
+
 def create_app(model, tokenizer, settings=ServerSettings()):
     """Construct an app around an already-loaded model and Qwen tokenizer."""
     if min(settings.pool_blocks, settings.max_active, settings.prefill_token_budget,
@@ -231,7 +241,8 @@ def main():
     parser.add_argument("--pool-blocks", type=int, default=256)
     parser.add_argument("--pool-backend", choices=["lazy", "pooled"], default="pooled",
                         help="KV cache allocator; pooled (one fixed pool at startup) is the default")
-    parser.add_argument("--attention-backend", choices=["torch", "triton"], default="torch")
+    parser.add_argument("--attention-backend", choices=["auto", "torch", "triton"], default="auto",
+                        help="auto (default): Triton on CUDA with the fixed pool, otherwise PyTorch")
     parser.add_argument("--max-active", type=int, default=16)
     parser.add_argument("--max-output-tokens", type=int, default=256)
     args = parser.parse_args()
@@ -242,7 +253,9 @@ def main():
     tokenizer = AutoTokenizer.from_pretrained(args.model_dir, local_files_only=True, use_fast=True)
     settings = ServerSettings(pool_blocks=args.pool_blocks, max_active=args.max_active,
                               max_output_tokens=args.max_output_tokens, pool_backend=args.pool_backend,
-                              attention_backend=args.attention_backend)
+                              attention_backend=resolve_attention_backend(
+                                  args.attention_backend, args.device, args.pool_backend))
+    print(f"attention backend: {settings.attention_backend}", flush=True)
     uvicorn.run(create_app(model, tokenizer, settings), host=args.host, port=args.port, workers=1)
 
 

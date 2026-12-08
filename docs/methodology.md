@@ -89,11 +89,11 @@ The supported request fields are `model`, a single string `prompt`, `max_tokens`
 
 ## Pooled Triton attention
 
-The default server uses lazy KV allocation and PyTorch attention. On CUDA, a fixed, preallocated pool can instead be used with either PyTorch gather attention or the experimental Triton paged-attention kernel:
+The default server uses a fixed, preallocated KV pool. On CUDA with Triton installed it uses the Triton paged-attention kernel; otherwise, PyTorch gather attention. `--pool-backend lazy` restores lazy allocation, which supports PyTorch attention only:
 
 ```sh
-python -m inference_server.server --device cuda --pool-backend pooled --attention-backend triton
-# Comparison path: replace `triton` with `torch`.
+python -m inference_server.server --device cuda                            # Triton attention
+python -m inference_server.server --device cuda --attention-backend torch  # comparison path
 ```
 
 Install a CUDA-compatible Triton package if it is not already provided by the PyTorch environment. The pooled allocator reserves its entire KV tensor at startup, so it does not have the lazy allocator's memory-growth behavior. The Triton kernel handles causal prefill and decode, grouped-query attention, and fragmented page tables; it accumulates softmax in float32. For packed Triton forwards, rotary angles are computed once for all token positions and reused across layers, and the rotations are applied to the packed query and key tensors. The lazy and pooled PyTorch attention paths remain separate. The kernel is a correctness-oriented implementation rather than a tuned production kernel: cache writes and page-table metadata construction remain outside the kernel. The recorded numerical validation covers float32 on the specified device, not every dtype, context length, or GPU.
