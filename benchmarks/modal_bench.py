@@ -2,6 +2,7 @@
 
 Run from the repository root: modal run benchmarks/modal_bench.py [--attention triton] [--dtype bfloat16]
 GPU test suite instead: modal run benchmarks/modal_bench.py --tests
+Any repo command on the L4: modal run benchmarks/modal_bench.py --run "python benchmarks/profile_decode.py"
 Writes artifacts/v2-pooled-default[-triton]-traces.json and prints throughput next to v1.
 """
 import json
@@ -74,13 +75,13 @@ def _prepare_repo():
 
 
 @app.function(gpu="L4", timeout=1800, volumes={CACHE: volume})
-def run_tests():
+def run_command(command):
+    """Run one command from the repository root on the L4; return its exit code and output tail."""
+    import shlex
     import subprocess
-    import sys
 
     _prepare_repo()
-    result = subprocess.run([sys.executable, "-m", "pytest", "tests", "-q", "-rs"],
-                            capture_output=True, text=True)
+    result = subprocess.run(shlex.split(command), capture_output=True, text=True)
     return result.returncode, result.stdout[-6000:] + result.stderr[-2000:]
 
 
@@ -142,12 +143,12 @@ def bench(attention="torch", dtype="float32"):
 
 
 @app.local_entrypoint()
-def main(attention: str = "torch", dtype: str = "float32", tests: bool = False):
-    if tests:
-        code, output = run_tests.remote()
+def main(attention: str = "torch", dtype: str = "float32", tests: bool = False, run: str = ""):
+    if tests or run:
+        code, output = run_command.remote(run or "python -m pytest tests -q -rs")
         print(output)
         if code:
-            raise SystemExit(f"GPU tests failed with exit code {code}")
+            raise SystemExit(f"Command failed with exit code {code}")
         return
     backend, output, _ = _run_config(attention, dtype)
     out = bench.remote(attention, dtype)
