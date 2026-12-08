@@ -245,17 +245,19 @@ def main():
                         help="auto (default): Triton on CUDA with the fixed pool, otherwise PyTorch")
     parser.add_argument("--max-active", type=int, default=16)
     parser.add_argument("--max-output-tokens", type=int, default=256)
+    parser.add_argument("--dtype", choices=["float32", "bfloat16"], default="float32",
+                        help="model, KV cache and activation dtype; float32 is the correctness reference")
     args = parser.parse_args()
     torch.backends.cuda.matmul.allow_tf32 = False
     torch.backends.cudnn.allow_tf32 = False
     torch.set_float32_matmul_precision("highest")
-    model = load_model(args.model_dir, device=args.device)
+    model = load_model(args.model_dir, device=args.device, dtype=getattr(torch, args.dtype))
     tokenizer = AutoTokenizer.from_pretrained(args.model_dir, local_files_only=True, use_fast=True)
     settings = ServerSettings(pool_blocks=args.pool_blocks, max_active=args.max_active,
                               max_output_tokens=args.max_output_tokens, pool_backend=args.pool_backend,
                               attention_backend=resolve_attention_backend(
                                   args.attention_backend, args.device, args.pool_backend))
-    print(f"attention backend: {settings.attention_backend}", flush=True)
+    print(f"attention backend: {settings.attention_backend}, dtype: {args.dtype}", flush=True)
     uvicorn.run(create_app(model, tokenizer, settings), host=args.host, port=args.port, workers=1)
 
 
