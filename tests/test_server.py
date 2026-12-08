@@ -11,7 +11,7 @@ from transformers import AutoTokenizer
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from inference_server.model import QwenForCausalLM
 from inference_server.server import ServerSettings, create_app, resolve_attention_backend
-from inference_server.server_worker import ClientChannel
+from inference_server.server_worker import ClientChannel, post_all
 
 MODEL_DIR = Path(__file__).resolve().parents[1] / "models" / "Qwen2.5-0.5B"
 
@@ -183,6 +183,22 @@ def test_bounded_channel_cancels_slow_consumer():
         assert event['kind'] == 'error' and worker.cancelled == ['slow']
         channel._deliver({'kind': 'token', 'token_id': 3})
         assert channel.events.empty()
+    asyncio.run(exercise())
+
+
+def test_one_step_of_events_crosses_threads_once_and_in_order():
+    async def exercise():
+        loop = asyncio.get_running_loop()
+        calls = []
+        original = loop.call_soon_threadsafe
+        loop.call_soon_threadsafe = lambda *args: (calls.append(args), original(*args))[1]
+        channels = [ClientChannel(loop, None, f'r{i}', max_buffer=8) for i in range(3)]
+        post_all([(c, {'kind': 'token', 'token_id': i}) for i, c in enumerate(channels)]
+                 + [(channels[0], {'kind': 'finished'})])
+        await asyncio.sleep(0)
+        assert len(calls) == 1
+        assert [channels[0].events.get_nowait()['kind'] for _ in range(2)] == ['token', 'finished']
+        assert channels[2].events.get_nowait()['token_id'] == 2
     asyncio.run(exercise())
 
 
