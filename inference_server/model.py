@@ -93,20 +93,26 @@ class Attention(nn.Module):
         k = k * cos + torch.cat((-k_second, k_first), dim=-1) * sin
         if any(getattr(cache.allocator, "attention_backend", None) == "triton" for _, cache in segments):
             from inference_server.triton_paged_attention import paged_attention
-            start = 0
-            for length, cache in segments:
-                end = start + length
-                cache.append_layer(layer_index, k[start:end].transpose(0, 1)[None],
-                                   v[start:end].transpose(0, 1)[None], gather=False)
-                start = end
-            return self.o_proj(paged_attention(q, segments, layer_index).reshape(x.shape[0], -1))
+            metadata = None
+            if plan is not None:
+                pool, blocks, within, _, metadata = plan
+                pool.keys[layer_index][blocks, :, within] = k
+                pool.values[layer_index][blocks, :, within] = v
+            else:
+                start = 0
+                for length, cache in segments:
+                    end = start + length
+                    cache.append_layer(layer_index, k[start:end].transpose(0, 1)[None],
+                                       v[start:end].transpose(0, 1)[None], gather=False)
+                    start = end
+            return self.o_proj(paged_attention(q, segments, layer_index, metadata).reshape(x.shape[0], -1))
         lengths = [length for length, _ in segments]
         offsets = [cache.length for _, cache in segments]
         pad = torch.nn.utils.rnn.pad_sequence
         if plan is not None:
             # Shared pool: one scatter writes every new token, one index gathers every
             # sequence's blocks as [batch, kv_heads, blocks * block_size, dim].
-            pool, blocks, within, table = plan
+            pool, blocks, within, table, _ = plan
             pool_k, pool_v = pool.keys[layer_index], pool.values[layer_index]
             pool_k[blocks, :, within] = k
             pool_v[blocks, :, within] = v
@@ -143,12 +149,13 @@ class Attention(nn.Module):
 
 
 def _pooled_plan(segments, device):
-    """Write slots and padded block tables for one packed call, or None if caches
-    do not share one PyTorch-backend pool. Ownership is checked once per call here
-    instead of once per block per layer."""
+    """Write slots, padded block tables and (for Triton) kernel metadata for one
+    packed call, or None if the caches do not share one fixed pool. Built once per
+    call and reused by every layer; ownership is checked here instead of once per
+    block per layer."""
     from inference_server.paged_pool import PooledBlockAllocator
     pool = segments[0][1].allocator
-    if not isinstance(pool, PooledBlockAllocator) or pool.attention_backend != "torch":
+    if not isinstance(pool, PooledBlockAllocator):
         return None
     if any(cache.allocator is not pool for _, cache in segments):
         return None
@@ -163,7 +170,11 @@ def _pooled_plan(segments, device):
         tables.append(torch.tensor(cache.block_table, dtype=torch.long))
     as_index = lambda values: torch.tensor(values, dtype=torch.long, device=device)
     table = torch.nn.utils.rnn.pad_sequence(tables, batch_first=True).to(device)
-    return pool, as_index(blocks), as_index(within), table
+    metadata = None
+    if pool.attention_backend == "triton":
+        from inference_server.triton_paged_attention import packed_metadata
+        metadata = packed_metadata(segments, device)
+    return pool, as_index(blocks), as_index(within), table, metadata
 
 
 class MLP(nn.Module):
